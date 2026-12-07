@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# 运行时数据
+database/studio.db
+logs/
+novels/processed/
+
+# 大体积资产（按手册自行准备）
+models/
+output/
+*.safetensors
+*.ckpt
+*.gguf
+
+# 生成物
+story_bible/book_4.json
+story_bible/book_5.json

@@ -1,0 +1,36 @@
+{
+  "episode": 1,
+  "book_id": 2,
+  "title": "第一章 破晓",
+  "duration_seconds": 180,
+  "characters": [
+    "带着伤口",
+    "影在远处"
+  ],
+  "scenes": [
+    {
+      "scene": 1,
+      "chapter_no": 1,
+      "location": "待导演Agent确定",
+      "action": "萧炎在青石广场醒来，手中的神秘玉佩发出微光。长老宣布测试即将开始，所有人都屏住呼吸。",
+      "dialogue": [],
+      "video_provider": "comfyui"
+    },
+    {
+      "scene": 2,
+      "chapter_no": 2,
+      "location": "待导演Agent确定",
+      "action": "萧炎走上台阶，黑影在远处冷笑。测试石突然爆发，陌生声音告诉他古老传说即将苏醒。",
+      "dialogue": [],
+      "video_provider": "comfyui"
+    },
+    {
+      "scene": 3,
+      "chapter_no": 3,
+      "location": "待导演Agent确定",
+      "action": "林动带着伤口出现，告诉萧炎城外发现了敌人的踪迹。两人决定结盟，夜色中一场战斗即将开始。",
+      "dialogue": [],
+      "video_provider": "comfyui"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "app_name": "AI Novel Studio Workflow Core",
+  "database": "database/studio.db",
+  "ollama": {"enabled": true, "base_url": "http://127.0.0.1:11434", "model": "qwen2.5:14b", "timeout_seconds": 120},
+  "workflow": {"chunk_size": 4000, "max_summary_chars": 900, "episode_chapters": 3},
+  "encoding_candidates": ["utf-8-sig", "utf-8", "gb18030", "big5"],
+  "director": {"enabled": true, "model": "qwen2.5:14b", "timeout_seconds": 180},
+  "video": {"output_dir": "output", "resolution": "1280x720", "fps": 24, "shot_duration_seconds": 4, "subtitle": true, "style_prompt": "cinematic film still, photorealistic, consistent character design, 35mm, dramatic lighting, detailed face, 8k"},
+  "comfyui": {"enabled": true, "base_url": "http://127.0.0.1:8188", "workflow_t2i": "config/comfyui_t2i.json", "workflow_i2v": "config/comfyui_i2v.json", "timeout_seconds": 600},
+  "svd": {"enabled": true, "python_path": "D:\\Devloper\\ComfyUI_windows_portable_amd\\ComfyUI_windows_portable\\python_embeded\\python.exe", "model_path": "models/svd", "fps": 30},
+  "sdxl": {"enabled": true, "checkpoint": "", "steps": 30, "cfg_scale": 7.0},
+  "tts": {
+    "provider": "minimax",
+    "fallback": "edge",
+    "voice_pool": [
+      {"edge": "zh-CN-YunxiNeural", "minimax": "male-qn-qingse"},
+      {"edge": "zh-CN-XiaoxiaoNeural", "minimax": "female-shaonv"},
+      {"edge": "zh-CN-YunyangNeural", "minimax": "male-qn-jingying"},
+      {"edge": "zh-CN-XiaoyiNeural", "minimax": "female-yujie"}
+    ],
+    "emotion_speed": {"愤怒": 1.15, "紧张": 1.1, "兴奋": 1.12, "恐惧": 1.05, "平静": 1.0, "悲伤": 0.85, "冷漠": 0.9},
+    "minimax": {"enabled": true, "api_key": "", "group_id": "", "base_url": "https://api.minimax.chat/v1/t2a_v2", "model": "speech-02-hd", "voice_id": "male-qn-qingse", "speed": 1.0, "sample_rate": 32000, "format": "mp3"},
+    "edge": {"enabled": true, "voice": "zh-CN-YunxiNeural", "rate": "+0%"}
+  },
+  "ffmpeg": {"binary": "ffmpeg"}
+}
