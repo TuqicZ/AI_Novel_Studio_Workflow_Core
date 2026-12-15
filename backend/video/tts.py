@@ -10,7 +10,8 @@ except ImportError:
 class TTS:
     """多 provider 语音合成。
 
-    默认 provider=minimax（云端，需 API key），失败时自动回退到 edge-tts（本地免费）。
+    默认 provider=minimax（云端，需 API key），失败时尝试在线 edge-tts。
+    两种提供方都会把台词发送到服务端，不提供完全离线的语音推理。
     台词为空时返回 None，由合成器生成静音或跳过配音。
     """
 
@@ -23,6 +24,10 @@ class TTS:
 
         voice: {'edge': 'zh-CN-...', 'minimax': 'male-qn-...'}，为 None 时用默认音色
         speed: 语速倍率（emotion 映射而来），1.0 为正常
+
+        当前仅用 provider 选择是否先尝试 MiniMax，fallback 配置尚未参与分派。
+        MiniMax 缺少凭据、被禁用或调用失败都会继续尝试 edge-tts。
+        两者均不可用时返回 None，而不是把不存在的音频路径交给合成器。
         """
         text = (text or '').strip()
         out_path = Path(out_path)
@@ -45,6 +50,7 @@ class TTS:
 
     # ---------- MiniMax T2A V2（云端） ----------
     def _minimax(self, text: str, out_path: Path, voice: dict, speed: float):
+        """向配置的服务端提交台词；鉴权信息放在请求头中，不应复制到诊断日志。"""
         if requests is None:
             raise RuntimeError('未安装 requests')
         mm = self.cfg['minimax']
@@ -85,6 +91,7 @@ class TTS:
 
     @staticmethod
     def _decode_audio(audio) -> bytes:
+        """兼容原始字节、十六进制和 Base64；纯十六进制字符串优先按新接口格式处理。"""
         if isinstance(audio, (bytes, bytearray)):
             return bytes(audio)
         s = str(audio)
@@ -96,8 +103,9 @@ class TTS:
                 pass
         return base64.b64decode(s)
 
-    # ---------- edge-tts（本地，需 pip install edge-tts） ----------
+    # ---------- edge-tts（在线服务，需 pip install edge-tts） ----------
     def _edge(self, text: str, out_path: Path, voice: dict, speed: float):
+        """调用在线语音服务；asyncio.run 要求当前线程没有正在运行的事件循环。"""
         try:
             import edge_tts
         except ImportError:
