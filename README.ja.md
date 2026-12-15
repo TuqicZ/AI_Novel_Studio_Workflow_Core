@@ -1,0 +1,131 @@
+# AI Novel Studio · Workflow Core
+
+[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md)
+
+[![Offline regression tests](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml/badge.svg?branch=ft_20260221_devlop_branch)](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml)
+
+TXT 形式の小説から、章データ、Story Bible、エピソード脚本、ショットリストを作成し、必要なメディア環境があれば音声付き MP4 まで生成する、ローカルで実行するワークフローです。テキストの整理には GPU は不要です。既存の映像生成設定は主に Windows と AMD/ROCm を想定していますが、実際の動作は GPU、ドライバー、推論環境に依存します。
+
+![小説の整理、演出、メディア生成の流れ](docs/assets/workflow.svg)
+
+> **ローカルで処理を管理することと、全工程がオフラインで動くことは異なります。** MiniMax と edge-tts はどちらもネットワーク接続が必要です。モデルの初回ダウンロードも同様です。オフラインでテキストを整理する場合は、実行前に `config/settings.json` の `ollama.enabled=false` を設定してください。オフライン回帰テストは実モデルではなく、テスト用の代替実装を使用します。
+
+[インストール手順（簡体字中国語）](使用手册.md) · [テストガイド（簡体字中国語）](tests/README.md) · [貢献ガイド（簡体字中国語）](CONTRIBUTING.md) · [Discussions](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/discussions) · [リファクタリング計画](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/discussions/8)
+
+## 主な機能
+
+- UTF-8、GB18030、BIG5 のテキストを読み込み、主に中国語小説向けの規則で章を分割します。
+- ローカルルールで人物、出来事、伏線を抽出し、必要に応じて Ollama で要約を補強します。
+- 人物や時系列をまとめた Story Bible とエピソード JSON を出力します。設定の整合性は利用者による確認が必要です。
+- 演出段階でショット、プロンプト、話者、感情、台詞、長さを作成します。
+- 別途設定した推論用 Python で SDXL の画像と SVD の動画クリップを生成します。
+- MiniMax で音声を合成し、失敗時はオンラインサービスの edge-tts を試します。声の割り当ては実行単位です。
+- FFmpeg で映像と字幕を合成します。CLI と FastAPI の Web 画面を利用できます。
+
+README の翻訳は、画面や章解析の多言語対応を意味しません。日本語を含む中国語以外の小説は、章の認識結果を検証してから利用してください。
+
+## 必要な環境
+
+| 目的 | 必要なもの |
+| --- | --- |
+| テキスト整理 | Python 3.11 以上、アプリケーション依存パッケージ。Ollama は任意 |
+| オフライン回帰テスト | 開発用依存パッケージ。GPU、モデル、FFmpeg は不要 |
+| 映像生成 | FFmpeg、モデルと推論環境。オンライン音声サービスは任意 |
+
+既存の SDXL/SVD 連携は ComfyUI ポータブル環境の `python_embeded` を利用します。torch、ROCm/CUDA、diffusers とドライバーの互換性を確認してください。「ポータブル版」という名称だけでは互換性を保証できません。サンプルの Windows パスは、そのままでは他の環境に適用できません。
+
+## クイックスタート
+
+リポジトリのルートで実行します。今回のリファクタリングは開発ブランチにあります。
+
+```bash
+git clone https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core.git
+cd AI_Novel_Studio_Workflow_Core
+git switch ft_20260221_devlop_branch
+```
+
+### Windows
+
+```powershell
+.\install\01_install_windows.bat
+.\start_windows.bat
+```
+
+ブラウザーで `http://127.0.0.1:8000` を開きます。インストーラーは `.venv`、アプリの依存パッケージ、SQLite を準備します。GPU ドライバーや全モデルを自動導入するものではありません。
+
+CLI のみを利用する場合：
+
+```powershell
+.\.venv\Scripts\python.exe run_workflow.py --input novels/input/demo_novel.txt --episodes 2
+.\.venv\Scripts\python.exe run_video.py --episode episodes/book_1_EP001.json
+```
+
+エピソードには実際に出力されたパスを指定してください。`book_1_EP001.json` は例です。テキスト整理の CLI は `--book-name` と `--author` にも対応します。
+
+### Linux：テキスト整理と開発
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python run_workflow.py --input novels/input/demo_novel.txt --episodes 2
+.venv/bin/python -m uvicorn backend.web.app:app --host 127.0.0.1 --port 8000
+```
+
+Ollama を利用しない場合は、実行前に `ollama.enabled` を無効にしてください。CLI のみなら Web サーバーは不要です。この手順は Linux での GPU 映像生成を保証するものではなく、推論環境は別途設定・検証が必要です。
+
+## 設定
+
+実行前に `config/settings.json` を編集してください。実際の認証情報は Git に登録しないでください。
+
+| キー | 内容 |
+| --- | --- |
+| `ollama.enabled / model` | Ollama による要約の有効化とモデル選択 |
+| `workflow.episode_chapters` | 1 エピソードあたりの章数 |
+| `video.resolution / fps` | 出力解像度とフレームレート |
+| `video.subtitle` | 字幕の描画 |
+| `svd.python_path` | GPU 推論用の Python |
+| `svd.model_path` | SVD モデルのディレクトリ。通常は `models/svd` |
+| `sdxl.checkpoint` | SDXL チェックポイントの場所 |
+| `tts.provider` | MiniMax または edge-tts。現在のフォールバック先は edge-tts 固定 |
+| `tts.voice_pool / emotion_speed` | 声の候補と感情に応じた速度 |
+| `tts.minimax.api_key / group_id` | MiniMax の認証情報 |
+| `ffmpeg.binary` | FFmpeg の実行ファイル名またはパス |
+
+現在、`tts.fallback` は提供元の切り替えを制御しません。モデルが利用できない場合は代替画像や静止画になることがあり、音声の失敗時は無音になることがあります。映像合成には FFmpeg が必要です。代替処理による出力を、完全なアニメーション生成の成功と混同しないでください。
+
+## 出力とコード構成
+
+| 場所 | 内容 |
+| --- | --- |
+| `database/studio.db` | 実行時の SQLite データ |
+| `story_bible/book_<id>.json` | Story Bible |
+| `episodes/book_<id>_EP<no>.json` | エピソード脚本 |
+| `output/book_<id>/EP<no>/script.json` | ショットリスト |
+| `output/book_<id>/EP<no>/frames/` | 画像 |
+| `output/book_<id>/EP<no>/clips/` | 動画クリップ |
+| `output/book_<id>/EP<no>/audio/` | 音声 |
+| `output/book_<id>/EP<no>/EP<no>.mp4` | 合成映像 |
+
+`backend/workflow/` はテキスト整理、`backend/video/` はメディア生成、`backend/web/app.py` は Web 画面を担当します。`database/` に SQLite のヘルパーとスキーマがあります。モデルの重みや生成映像は同梱していません。
+
+## テストとトラブルシューティング
+
+仮想環境を有効にして実行します。
+
+```bash
+python -m pip install -r requirements-dev.txt
+python tests/run_offline.py
+```
+
+依存パッケージのインストールには配布元への接続、または事前に用意したキャッシュが必要です。テスト実行時はネットワーク接続と外部プロセスを制限します。CI は Ubuntu/Windows と Python 3.11/3.12 を対象とします。各環境の合否は最新の Actions を確認してください。実モデルのテストは前提条件を満たした環境で明示的に実行します。
+
+- Ollama がない場合：ルール処理を利用するか、設定したモデルとサービスを準備します。
+- 画像・動画が出ない場合：推論用 Python、モデルパス、GPU の利用可否を確認します。
+- 音声が出ない場合：ネットワーク、MiniMax の認証情報、edge-tts の利用可否を確認します。
+- 合成に失敗する場合：アプリの環境で FFmpeg が実行できるか確認します。
+
+## 現在の制限と貢献
+
+Web タスクの状態はメモリ内にあり、再起動すると失われます。同一エピソードの再実行は中間ディレクトリを削除します。安全な同時実行や中断からの再開には未対応です。声の割り当てもエピソード間で永続化されません。Web 画面にはユーザー認証がないため、信頼できるローカルアドレスにのみバインドし、インターネットへ直接公開しないでください。
+
+[貢献ガイド](CONTRIBUTING.md)を読み、既存 Issue で変更範囲を相談し、再現可能な検証結果を添えてください。非公開の小説、認証情報、モデル、生成メディアを投稿しないでください。原作とモデルの権利・ライセンスを尊重してください。リポジトリが公開されていること自体は、明示的なプロジェクトライセンスの代わりにはなりません。
