@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """用 diffusers 直接推理 Stable Video Diffusion 图生视频（绕开 ComfyUI）。"""
 import os, sys, time
-os.environ.setdefault('HF_ENDPOINT', 'https://hf-mirror.com')  # 国内镜像
-import torch
 from pathlib import Path
 
 def main():
+    os.environ.setdefault('HF_ENDPOINT', 'https://hf-mirror.com')  # 国内镜像
+    import torch
     from diffusers import StableVideoDiffusionPipeline
     from diffusers.utils import load_image, export_to_video
 
