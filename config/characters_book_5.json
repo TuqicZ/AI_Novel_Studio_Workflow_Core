@@ -1,0 +1,26 @@
+{
+  "book_id": 5,
+  "characters": [
+    {
+      "name": "叶樱",
+      "gender": "女",
+      "appearance": "Short, wavy hair framing a heart-shaped face. Large, expressive eyes, a straight nose, and full lips. Her youthful appearance hints at her early twenties, with a slender yet athletic build.",
+      "outfit": "穿着一件蓝色的紧身衣，外面是一件短款的黑色风衣，脚穿一双黑色紧身长裤和运动鞋，整体显得干练而敏捷。",
+      "voice": "清脆女声"
+    },
+    {
+      "name": "方百川",
+      "gender": "男",
+      "appearance": "Short, slightly messy hair, a square face with strong jawline. His piercing eyes and sharp nose give him a tough look. His muscular build is evident, and he looks to be in his thirties.",
+      "outfit": "穿着一件黑色的T恤，外面是一件皮夹克，搭配深色牛仔裤和一双军靴，显得硬朗而稳重。",
+      "voice": "低沉男声"
+    },
+    {
+      "name": "茱莉儿",
+      "gender": "女",
+      "appearance": "Medium-length straight hair, oval-shaped face with delicate features. Soft, round eyes, a gentle nose, and a small mouth. She appears to be around twenty-five years old, with a petite, graceful figure.",
+      "outfit": "穿着一件粉色的长袖衬衫，搭配白色长裤和一双平底鞋，显得清新脱俗。",
+      "voice": "温柔女声"
+    }
+  ]
+}

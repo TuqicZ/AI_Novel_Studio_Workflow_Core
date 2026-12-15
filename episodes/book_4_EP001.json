@@ -1,0 +1,33 @@
+{
+  "episode": 1,
+  "book_id": 4,
+  "title": "第1章 测试章节",
+  "duration_seconds": 180,
+  "characters": [],
+  "scenes": [
+    {
+      "scene": 1,
+      "chapter_no": 1,
+      "location": "待导演Agent确定",
+      "action": "萧炎来到第1个地方，遇到一个神秘的黑衣人。两人展开激烈战斗，萧炎突然突破境界，获得一件古老的玉佩。这个秘密关系到一个古老的传说。",
+      "dialogue": [],
+      "video_provider": "comfyui"
+    },
+    {
+      "scene": 2,
+      "chapter_no": 2,
+      "location": "待导演Agent确定",
+      "action": "萧炎来到第1个地方，遇到一个神秘的黑衣人。两人展开激烈战斗，萧炎突然突破境界，获得一件古老的玉佩。这个秘密关系到一个古老的传说。",
+      "dialogue": [],
+      "video_provider": "comfyui"
+    },
+    {
+      "scene": 3,
+      "chapter_no": 3,
+      "location": "待导演Agent确定",
+      "action": "萧炎来到第1个地方，遇到一个神秘的黑衣人。两人展开激烈战斗，萧炎突然突破境界，获得一件古老的玉佩。这个秘密关系到一个古老的传说。",
+      "dialogue": [],
+      "video_provider": "comfyui"
+    }
+  ]
+}

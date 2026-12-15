@@ -1,0 +1,77 @@
+{
+  "book": {
+    "id": 3,
+    "name": "斗破苍穹",
+    "author": "",
+    "source_encoding": "utf-8-sig"
+  },
+  "characters": [
+    {
+      "name": "带着伤口",
+      "description": "待AI补充",
+      "first_chapter": 3,
+      "last_chapter": 3,
+      "mentions": 1
+    },
+    {
+      "name": "影在远处",
+      "description": "待AI补充",
+      "first_chapter": 2,
+      "last_chapter": 2,
+      "mentions": 1
+    }
+  ],
+  "timeline": [
+    {
+      "chapter_no": 3,
+      "title": "林动带着伤口出现，告诉萧炎城外发现了敌人的踪迹",
+      "description": "林动带着伤口出现，告诉萧炎城外发现了敌人的踪迹",
+      "importance": 0.49374999999999997
+    },
+    {
+      "chapter_no": 3,
+      "title": "两人决定结盟，夜色中一场战斗即将开始",
+      "description": "两人决定结盟，夜色中一场战斗即将开始",
+      "importance": 0.46249999999999997
+    }
+  ],
+  "foreshadows": [
+    {
+      "chapter_no": 1,
+      "clue": "萧炎在青石广场醒来，手中的神秘玉佩发出微光",
+      "payoff_hint": "待后续章节验证",
+      "status": "open"
+    },
+    {
+      "chapter_no": 2,
+      "clue": "萧炎走上台阶，黑影在远处冷笑",
+      "payoff_hint": "待后续章节验证",
+      "status": "open"
+    },
+    {
+      "chapter_no": 2,
+      "clue": "测试石突然爆发，陌生声音告诉他古老传说即将苏醒",
+      "payoff_hint": "待后续章节验证",
+      "status": "open"
+    }
+  ],
+  "chapter_summaries": [
+    {
+      "chapter_no": 1,
+      "title": "第一章 破晓",
+      "summary": "萧炎在青石广场醒来，手中的神秘玉佩发出微光。长老宣布测试即将开始，所有人都屏住呼吸。"
+    },
+    {
+      "chapter_no": 2,
+      "title": "第二章 斗气测试",
+      "summary": "萧炎走上台阶，黑影在远处冷笑。测试石突然爆发，陌生声音告诉他古老传说即将苏醒。"
+    },
+    {
+      "chapter_no": 3,
+      "title": "第三章 暗潮",
+      "summary": "林动带着伤口出现，告诉萧炎城外发现了敌人的踪迹。两人决定结盟，夜色中一场战斗即将开始。"
+    }
+  ],
+  "generated_by": "local-rule-engine",
+  "version": 1
+}
