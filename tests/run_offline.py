@@ -4,8 +4,9 @@ from pathlib import Path
 import socket
 import subprocess
 import sys
+import threading
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,7 +14,20 @@ sys.path.insert(0, str(ROOT))
 
 
 def main():
+    # Windows 事件循环通过 socketpair 唤醒线程；豁免仅限当前线程的创建过程。
+    state = threading.local()
+    original_socketpair = socket.socketpair
+
+    def local_socketpair(*arguments, **options):
+        previous = getattr(state, 'creating_socketpair', False)
+        state.creating_socketpair = True
+        try:
+            return original_socketpair(*arguments, **options)
+        finally:
+            state.creating_socketpair = previous
+
     with ExitStack() as stack:
+        stack.enter_context(patch.object(socket, 'socketpair', new=local_socketpair))
         operations = (
             (socket.socket, 'connect'),
             (socket.socket, 'connect_ex'),
@@ -21,13 +35,21 @@ def main():
             (socket, 'getaddrinfo'),
             (subprocess, 'Popen'),
         )
-        guards = [
-            stack.enter_context(patch.object(
-                target, name,
-                side_effect=AssertionError(f'Offline tests cannot call {name}'),
-            ))
-            for target, name in operations
-        ]
+        guards = []
+        for target, name in operations:
+            guard = Mock(side_effect=AssertionError(f'Offline tests cannot call {name}'))
+            replacement = guard
+            if target is socket.socket:
+                original = getattr(target, name)
+
+                def guarded_connection(connection, *arguments, _original=original, _guard=guard, **options):
+                    if getattr(state, 'creating_socketpair', False):
+                        return _original(connection, *arguments, **options)
+                    return _guard(connection, *arguments, **options)
+
+                replacement = guarded_connection
+            stack.enter_context(patch.object(target, name, new=replacement))
+            guards.append(guard)
         loader = unittest.TestLoader()
         suite = unittest.TestSuite()
         for pattern in ('test_workflow.py', 'test_offline_*.py'):
