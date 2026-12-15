@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title description">
+  <title id="title">AI Novel Studio workflow overview</title>
+  <desc id="description">TXT novels become chapters, Story Bible and episodes. A director produces shots. Optional image and video models, online speech services and FFmpeg produce an MP4. Offline regression tests do not verify real model inference.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9" fill="none" stroke="#59616a" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="640" fill="#f6f8fa"/>
+  <path d="M48 32H1152" stroke="#cbd2d9"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#20262d">
+    <text x="48" y="86" font-size="36" font-weight="700">AI Novel Studio</text>
+    <text x="48" y="118" font-size="18" fill="#59616a">Workflow Core / From novel text to structured production assets</text>
+    <text x="48" y="184" font-size="15" font-weight="700" fill="#087e8b">01 / TEXT</text>
+    <text x="448" y="184" font-size="15" font-weight="700" fill="#a52b49">02 / DIRECTION</text>
+    <text x="848" y="184" font-size="15" font-weight="700" fill="#266d43">03 / PRODUCTION</text>
+    <rect x="48" y="210" width="304" height="284" rx="6" fill="#fff" stroke="#cbd2d9"/>
+    <rect x="448" y="210" width="304" height="284" rx="6" fill="#fff" stroke="#cbd2d9"/>
+    <rect x="848" y="210" width="304" height="284" rx="6" fill="#fff" stroke="#cbd2d9"/>
+    <path d="M352 348H430" fill="none" stroke="#59616a" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M752 348H830" fill="none" stroke="#59616a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="72" y="251" font-size="22" font-weight="700">TXT novel</text>
+    <text x="72" y="286" font-size="15">Decode and split chapters</text>
+    <text x="72" y="314" font-size="15">Summaries and rule extraction</text>
+    <text x="72" y="342" font-size="15">Characters, events and clues</text>
+    <path d="M72 367H328" stroke="#dde2e7"/>
+    <text x="72" y="398" font-size="17" font-weight="700">Story Bible + episodes</text>
+    <text x="72" y="427" font-size="14" fill="#59616a">SQLite / editable JSON files</text>
+    <text x="72" y="465" font-size="13" fill="#087e8b">Local rules; Ollama optional</text>
+    <text x="472" y="251" font-size="22" font-weight="700">Director</text>
+    <text x="472" y="286" font-size="15">Episode scenes into shots</text>
+    <text x="472" y="314" font-size="15">Prompts and camera guidance</text>
+    <text x="472" y="342" font-size="15">Speaker, dialogue and duration</text>
+    <path d="M472 367H728" stroke="#dde2e7"/>
+    <text x="472" y="398" font-size="17" font-weight="700">script.json</text>
+    <text x="472" y="427" font-size="14" fill="#59616a">Inspect the generated shot list</text>
+    <text x="472" y="465" font-size="13" fill="#a52b49">Review quality before rendering</text>
+    <text x="872" y="251" font-size="22" font-weight="700">Media pipeline</text>
+    <text x="872" y="286" font-size="15">SDXL frames / SVD clips</text>
+    <text x="872" y="314" font-size="15">MiniMax / edge-tts speech</text>
+    <text x="872" y="342" font-size="15">FFmpeg composition + subtitles</text>
+    <path d="M872 367H1128" stroke="#dde2e7"/>
+    <text x="872" y="398" font-size="17" font-weight="700">MP4 + intermediate assets</text>
+    <text x="872" y="427" font-size="14" fill="#59616a">Optional models; fallback output</text>
+    <text x="872" y="465" font-size="13" fill="#266d43">Speech providers require network</text>
+    <path d="M48 532H1152" stroke="#cbd2d9"/>
+    <text x="48" y="567" font-size="15" font-weight="700">Local orchestration does not mean every provider works offline.</text>
+    <text x="48" y="596" font-size="14" fill="#59616a">Offline tests validate behavior with fake providers. GPU models and actual media quality require separate checks.</text>
+  </g>
+</svg>
