@@ -1,0 +1,131 @@
+# AI Novel Studio · Workflow Core
+
+[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md)
+
+[![Offline regression tests](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml/badge.svg?branch=ft_20260221_devlop_branch)](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml)
+
+A locally orchestrated workflow that turns TXT novels into chapter records, a Story Bible, episode scripts, shot lists and, with the required media tools, narrated MP4 videos. Text indexing does not require a GPU. Existing media configurations primarily target Windows and AMD/ROCm; actual compatibility depends on your hardware and inference environment.
+
+![Novel indexing, direction and media production workflow](docs/assets/workflow.svg)
+
+> **Local orchestration is not the same as fully offline operation.** MiniMax and edge-tts both require network access. Initial model downloads also require network access. For offline text indexing, set `ollama.enabled=false` in `config/settings.json` before running. Offline regression tests use fake providers, not real model inference.
+
+[Installation manual (Simplified Chinese)](使用手册.md) · [Testing guide (Simplified Chinese)](tests/README.md) · [Contributing](CONTRIBUTING.md) · [Discussions](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/discussions) · [Refactoring roadmap](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/discussions/8)
+
+## Capabilities
+
+- Decode UTF-8, GB18030 and BIG5 text and split chapters using rules primarily designed for Chinese novels.
+- Extract characters, events and unresolved clues with local rules; optionally enhance summaries with Ollama.
+- Export a Story Bible and episode JSON for inspection and reuse. Consistency still requires editorial review.
+- Produce shot descriptions, prompts, dialogue, speakers, emotions and durations through a director stage.
+- Generate SDXL frames and optional SVD clips using a separately configured inference interpreter.
+- Synthesize speech with MiniMax, falling back to the online edge-tts service; assign voices within a single run.
+- Compose video and subtitles with FFmpeg, through CLI scripts or the FastAPI web interface.
+
+Translated documentation does not imply a translated interface or support for every novel language. Validate non-Chinese chapter formats before relying on the parser.
+
+## Choose Your Setup
+
+| Goal | Requirements |
+| --- | --- |
+| Text indexing | Python 3.11+, application dependencies; Ollama is optional |
+| Offline regression tests | Development dependencies; no GPU, models or FFmpeg required |
+| Video production | FFmpeg, separately prepared model/runtime environment, optional online speech services |
+
+The existing SDXL/SVD integration uses a ComfyUI portable environment's `python_embeded`. Verify torch, ROCm/CUDA, diffusers and driver compatibility yourself. A portable package name is not a compatibility guarantee. Configure the interpreter and model paths for your machine rather than reusing example Windows paths.
+
+## Quick Start
+
+Run from the repository root. This refactoring work is currently on the development branch:
+
+```bash
+git clone https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core.git
+cd AI_Novel_Studio_Workflow_Core
+git switch ft_20260221_devlop_branch
+```
+
+### Windows
+
+```powershell
+.\install\01_install_windows.bat
+.\start_windows.bat
+```
+
+Open `http://127.0.0.1:8000`. The installer creates `.venv`, installs application dependencies and initializes SQLite. It does not install all GPU models or drivers.
+
+To use the CLI instead:
+
+```powershell
+.\.venv\Scripts\python.exe run_workflow.py --input novels/input/demo_novel.txt --episodes 2
+.\.venv\Scripts\python.exe run_video.py --episode episodes/book_1_EP001.json
+```
+
+Use the episode path actually returned by indexing; `book_1_EP001.json` is an example. The indexer also accepts `--book-name` and `--author`.
+
+### Linux: Text Indexing and Development
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python run_workflow.py --input novels/input/demo_novel.txt --episodes 2
+.venv/bin/python -m uvicorn backend.web.app:app --host 127.0.0.1 --port 8000
+```
+
+Disable `ollama.enabled` before indexing if Ollama is not being used. Starting the web server is optional for CLI-only use. This text workflow does not validate Linux GPU video production or make the example Windows model paths portable.
+
+## Configuration
+
+Edit `config/settings.json` before running. Keep real credentials out of version control.
+
+| Key | Purpose |
+| --- | --- |
+| `ollama.enabled / model` | Enable local Ollama summaries and select the model |
+| `workflow.episode_chapters` | Chapters per episode |
+| `video.resolution / fps` | Output dimensions and frame rate |
+| `video.subtitle` | Enable subtitle rendering |
+| `svd.python_path` | Interpreter containing the GPU inference dependencies |
+| `svd.model_path` | SVD model directory; normally `models/svd` |
+| `sdxl.checkpoint` | SDXL checkpoint location |
+| `tts.provider` | MiniMax or edge-tts; the implemented fallback target is currently fixed to edge-tts |
+| `tts.voice_pool / emotion_speed` | Voice choices and emotion-dependent speed |
+| `tts.minimax.api_key / group_id` | Online MiniMax credentials |
+| `ffmpeg.binary` | FFmpeg executable name or path |
+
+The `tts.fallback` setting does not currently control provider dispatch. An unavailable model may result in placeholder or static imagery. Failed speech may result in no audio. FFmpeg is still required for composition, and a degraded output is not proof of successful full animation generation.
+
+## Outputs and Source Layout
+
+| Location | Contents |
+| --- | --- |
+| `database/studio.db` | Runtime SQLite records |
+| `story_bible/book_<id>.json` | Story Bible |
+| `episodes/book_<id>_EP<no>.json` | Episode scripts |
+| `output/book_<id>/EP<no>/script.json` | Shot list |
+| `output/book_<id>/EP<no>/frames/` | Images |
+| `output/book_<id>/EP<no>/clips/` | Video clips |
+| `output/book_<id>/EP<no>/audio/` | Speech files |
+| `output/book_<id>/EP<no>/EP<no>.mp4` | Composed video |
+
+`backend/workflow/` handles indexing, `backend/video/` handles media orchestration, `backend/web/app.py` provides the web interface, and `database/` contains the SQLite helpers and schema. Model weights and generated media are not bundled.
+
+## Tests and Troubleshooting
+
+In an activated virtual environment:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python tests/run_offline.py
+```
+
+Dependency installation requires a package source or a prepared offline cache. Test execution blocks network connections and external processes. CI covers Ubuntu/Windows and Python 3.11/3.12; consult the latest Actions results rather than assuming every platform passed. Real model scripts must be run explicitly with their documented prerequisites.
+
+- Missing Ollama: disable it for rule-based indexing, or prepare the configured model and service.
+- Missing images/clips: check the inference interpreter, model paths and GPU availability first.
+- Missing audio: check network access, MiniMax credentials and edge-tts availability.
+- Composition failure: verify FFmpeg is available in the application environment.
+
+## Known Limits and Contribution
+
+Web task state is held in memory and is lost on restart. Re-running an episode clears its intermediate directories; reliable concurrent production and resume are not yet supported. Voice assignments are not persisted across episodes. The web interface has no user authentication: bind it to a trusted local address, not the public internet.
+
+Read the [contribution guide](CONTRIBUTING.md), discuss scope in an existing Issue, and attach reproducible validation results. Do not upload private novel text, credentials, model weights or generated media. Respect the rights and licenses of source texts and models; publication of a repository is not a substitute for an explicit project license.
