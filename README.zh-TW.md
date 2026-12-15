@@ -1,0 +1,131 @@
+# AI Novel Studio · Workflow Core
+
+[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md)
+
+[![Offline regression tests](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml/badge.svg?branch=ft_20260221_devlop_branch)](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml)
+
+一套在本機協調執行的工作流程，將 TXT 小說整理為章節資料、Story Bible、分集劇本與分鏡，並在具備必要媒體工具時產生配音 MP4。文字建檔不需要 GPU；現有媒體設定主要面向 Windows 與 AMD/ROCm，實際相容性取決於顯示卡、驅動程式及推論環境。
+
+![小說建檔、導演分鏡與媒體製作流程](docs/assets/workflow.svg)
+
+> **在本機協調執行不等於全流程離線。** MiniMax 與 edge-tts 都需要網路連線，模型首次下載也需要網路。離線文字建檔前，請在 `config/settings.json` 設定 `ollama.enabled=false`。離線迴歸測試使用模擬提供者，不執行真實模型推論。
+
+[安裝與疑難排解（簡體中文）](使用手册.md) · [測試指南（簡體中文）](tests/README.md) · [貢獻指南（簡體中文）](CONTRIBUTING.md) · [社群討論](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/discussions) · [重構路線圖](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/discussions/8)
+
+## 功能
+
+- 讀取 UTF-8、GB18030、BIG5 文字，使用主要針對中文小說設計的規則辨識章節。
+- 以本機規則擷取人物、事件與伏筆，也可透過 Ollama 加強摘要。
+- 輸出 Story Bible 與分集 JSON，供人工檢查及重複利用；不保證生成內容自動維持一致。
+- 由導演階段產生鏡頭、提示詞、說話者、情緒、台詞與時長。
+- 透過另外設定的推論 Python 產生 SDXL 圖片及 SVD 影片片段。
+- 使用 MiniMax 配音，失敗時嘗試線上 edge-tts 服務；音色在單次執行內依角色分配。
+- 以 FFmpeg 合成影片與字幕，提供 CLI 與 FastAPI Web 介面。
+
+README 的翻譯不代表介面或章節解析器已支援多國語言。對非中文小說，請先驗證章節格式的辨識結果。
+
+## 環境選擇
+
+| 用途 | 必要條件 |
+| --- | --- |
+| 文字建檔 | Python 3.11 以上及應用程式相依套件；Ollama 為選用 |
+| 離線迴歸測試 | 開發相依套件；不需 GPU、模型或 FFmpeg |
+| 影片製作 | FFmpeg、模型與推論環境；可選用線上語音服務 |
+
+現有 SDXL/SVD 整合使用 ComfyUI 可攜環境的 `python_embeded`。請確認 torch、ROCm/CUDA、diffusers 與驅動程式相容，不能只憑「可攜版」名稱判斷支援程度。範例中的 Windows 路徑必須依本機調整。
+
+## 快速開始
+
+從儲存庫根目錄執行。本輪重構位於開發分支：
+
+```bash
+git clone https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core.git
+cd AI_Novel_Studio_Workflow_Core
+git switch ft_20260221_devlop_branch
+```
+
+### Windows
+
+```powershell
+.\install\01_install_windows.bat
+.\start_windows.bat
+```
+
+瀏覽器開啟 `http://127.0.0.1:8000`。安裝程式會建立 `.venv`、安裝應用程式相依套件並初始化 SQLite，不會自動安裝所有 GPU 模型與驅動程式。
+
+也可以只使用 CLI：
+
+```powershell
+.\.venv\Scripts\python.exe run_workflow.py --input novels/input/demo_novel.txt --episodes 2
+.\.venv\Scripts\python.exe run_video.py --episode episodes/book_1_EP001.json
+```
+
+請使用建檔實際回傳的分集路徑；`book_1_EP001.json` 只是範例。建檔 CLI 也支援 `--book-name` 和 `--author`。
+
+### Linux：文字建檔與開發
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python run_workflow.py --input novels/input/demo_novel.txt --episodes 2
+.venv/bin/python -m uvicorn backend.web.app:app --host 127.0.0.1 --port 8000
+```
+
+不使用 Ollama 時，請在建檔前關閉 `ollama.enabled`。只使用 CLI 不需要啟動 Web。此文字流程不代表 Linux GPU 影片製作已驗證，原有 Windows 模型路徑也不會自動轉換。
+
+## 設定
+
+執行前編輯 `config/settings.json`，不要將真實憑證加入版本控制。
+
+| 鍵 | 用途 |
+| --- | --- |
+| `ollama.enabled / model` | 啟用 Ollama 摘要與選擇模型 |
+| `workflow.episode_chapters` | 每集章節數 |
+| `video.resolution / fps` | 影片解析度與影格率 |
+| `video.subtitle` | 是否繪製字幕 |
+| `svd.python_path` | 包含 GPU 推論相依套件的 Python |
+| `svd.model_path` | SVD 模型目錄，通常為 `models/svd` |
+| `sdxl.checkpoint` | SDXL 權重位置 |
+| `tts.provider` | MiniMax 或 edge-tts；目前實作的回退目標固定為 edge-tts |
+| `tts.voice_pool / emotion_speed` | 音色候選與情緒語速 |
+| `tts.minimax.api_key / group_id` | MiniMax 線上服務憑證 |
+| `ffmpeg.binary` | FFmpeg 執行檔名稱或路徑 |
+
+目前 `tts.fallback` 不會控制提供者的分派。模型無法使用時可能輸出佔位圖片或靜態畫面；語音失敗可能導致沒有音訊。影片合成仍需要 FFmpeg，降級輸出不代表完整動畫製作成功。
+
+## 產物與程式碼結構
+
+| 位置 | 內容 |
+| --- | --- |
+| `database/studio.db` | 執行時 SQLite 資料 |
+| `story_bible/book_<id>.json` | Story Bible |
+| `episodes/book_<id>_EP<no>.json` | 分集劇本 |
+| `output/book_<id>/EP<no>/script.json` | 分鏡清單 |
+| `output/book_<id>/EP<no>/frames/` | 圖片 |
+| `output/book_<id>/EP<no>/clips/` | 影片片段 |
+| `output/book_<id>/EP<no>/audio/` | 配音檔案 |
+| `output/book_<id>/EP<no>/EP<no>.mp4` | 合成影片 |
+
+`backend/workflow/` 負責建檔，`backend/video/` 負責媒體工作流程，`backend/web/app.py` 提供 Web 介面，`database/` 包含 SQLite 工具與資料表結構。儲存庫不附模型權重或生成媒體。
+
+## 測試與疑難排解
+
+在已啟用的虛擬環境中執行：
+
+```bash
+python -m pip install -r requirements-dev.txt
+python tests/run_offline.py
+```
+
+安裝相依套件需要套件來源或預先準備的離線快取；測試執行階段會限制網路連線與外部程序。CI 涵蓋 Ubuntu/Windows 與 Python 3.11/3.12，各組合是否通過請以最新 Actions 結果為準。真實模型測試必須在滿足前置條件後明確執行。
+
+- 找不到 Ollama：關閉它以使用規則建檔，或準備設定中的模型與服務。
+- 缺少圖片或片段：先檢查推論 Python、模型路徑與 GPU 可用性。
+- 缺少音訊：檢查網路、MiniMax 憑證及 edge-tts 服務。
+- 合成失敗：確認應用程式環境能執行 FFmpeg。
+
+## 目前限制與貢獻
+
+Web 任務狀態儲存在記憶體中，重新啟動後會消失。同一分集重跑會刪除中間目錄，目前不支援可靠的並行製作或中斷續跑；音色對應也尚未跨集持久化。Web 介面沒有使用者認證，請只綁定可信的本機位址，不要直接暴露至網際網路。
+
+請先閱讀[貢獻指南](CONTRIBUTING.md)，在現有 Issue 討論範圍，並提供可重現的驗證結果。不要上傳私人小說、憑證、模型權重或生成媒體。請尊重原作與模型的權利及授權；公開儲存庫本身不等於已提供明確的專案授權條款。
