@@ -59,6 +59,43 @@ class OfflineRunnerTests(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn('cannot call getaddrinfo', output)
 
+    def test_event_loop_socketpair_is_allowed(self):
+        def exchange_wakeup():
+            reader, writer = socket.socketpair()
+            with reader, writer:
+                writer.sendall(b'wakeup')
+                self.assertEqual(reader.recv(6), b'wakeup')
+
+        status, output = self.run_suite(exchange_wakeup)
+        self.assertEqual(status, 0, output)
+
+    def test_plain_loopback_connections_remain_blocked(self):
+        for method in ('connect', 'connect_ex'):
+            with self.subTest(method=method):
+                def attempt_connection():
+                    with socket.socket() as connection:
+                        try:
+                            getattr(connection, method)(('127.0.0.1', 11434))
+                        except AssertionError:
+                            pass
+
+                status, output = self.run_suite(attempt_connection)
+                self.assertEqual(status, 1)
+                self.assertIn('attempted external I/O', output)
+
+    def test_socketpair_failure_does_not_leave_connections_allowed(self):
+        def attempt_after_failure():
+            with self.assertRaisesRegex(RuntimeError, 'pair failed'):
+                socket.socketpair()
+            with socket.socket() as connection:
+                with self.assertRaises(AssertionError):
+                    connection.connect(('127.0.0.1', 11434))
+
+        with patch.object(socket, 'socketpair', side_effect=RuntimeError('pair failed')):
+            status, output = self.run_suite(attempt_after_failure)
+        self.assertEqual(status, 1)
+        self.assertIn('attempted external I/O', output)
+
 
 if __name__ == '__main__':
     unittest.main()
