@@ -1,0 +1,90 @@
+# 测试指南
+
+本目录区分自动化离线回归测试与显式执行的模型集成脚本。离线测试通过不代表 GPU、模型质量或真实视频生成已经验证。
+
+## 安装测试依赖
+
+从仓库根目录执行，要求 Python 3.11 或以上。依赖安装阶段需要软件源或预先准备的离线包；安装完成后的回归测试不需要网络、GPU、模型权重或 FFmpeg。
+
+Linux：
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m pip check
+.venv/bin/python tests/run_offline.py
+```
+
+Windows PowerShell：
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.venv\Scripts\python.exe -m pip check
+.venv\Scripts\python.exe tests/run_offline.py
+```
+
+已有虚拟环境可以直接复用，无需重新创建。
+
+## 离线回归入口
+
+激活虚拟环境后统一执行：
+
+```bash
+python tests/run_offline.py
+```
+
+该命令只发现 `test_workflow.py` 和 `test_offline_*.py`。新增离线用例应采用 `test_offline_*.py` 命名并沿用标准库 unittest，不需要 GPU 测试框架。
+
+入口拦截 Python socket 连接、DNS 查询和 `subprocess.Popen`。即使业务代码捕获了这些拦截异常，命令仍返回非零退出码。该防护用于发现意外外部调用，不是针对不可信代码的操作系统沙箱。
+
+Windows 事件循环可能通过本机 TCP 创建 `socketpair` 作为线程唤醒通道。入口仅在线程内执行标准库 `socketpair` 创建期间允许其内部连接，退出或抛出异常后立即恢复限制；普通 `127.0.0.1` / localhost 服务连接仍被禁止。这不是对本机 Ollama、ComfyUI 或其他网络服务的放行。
+
+当前覆盖范围：
+
+| 测试文件 | 验证内容 |
+| --- | --- |
+| `test_workflow.py` | 中文章节解析、临时 SQLite 建档、Story Bible 与分集产物 |
+| `test_offline_pipeline.py` | 假生成器编排、产物传递、图像/视频降级、无配音、语速及单次运行内音色一致性、合成错误 |
+| `test_offline_web.py` | 临时应用根目录、任务排队与进度、成功/失败状态、请求验证、任务结果隔离 |
+| `test_offline_runner.py` | 测试失败退出码、网络/DNS/子进程拦截、被吞异常检测、socketpair 与直接本机连接的边界 |
+| `test_offline_docs.py` | 四种语言 README 的导航和核心命令、本地链接、代码块及无脚本 SVG 流程图 |
+
+数据、日志目录和生成产物只写入自动清理的临时目录。Web 测试以受控任务替代真实线程，不验证真实并发执行。跨进程任务持久化、断点恢复及跨集音色一致性属于其他重构议题，不应将本轮基线测试当作这些能力已经实现的证明。
+
+Web 测试会规范化临时根目录，避免 Windows 短路径与应用解析后的长路径被误判为不同位置。文档测试只验证本地链接和固定技术信息，不会访问外部链接，也不能代替人工翻译审校。修改 README、流程图或贡献指南后同样需要运行离线入口。
+
+普通 unittest 发现也可执行：
+
+```bash
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+该命令不启用整个套件的外部 I/O 防护，CI 和日常完整回归应优先使用 `tests/run_offline.py`。模型脚本可能被导入，但不会执行其 `main()`；因此它们不计入已通过的模型测试。
+
+## 显式模型集成检查
+
+以下脚本不进入离线 CI。只能在准备好对应硬件、模型、服务及输入图后手动运行；它们可能调用服务、下载权重或写入视频产物。
+
+| 脚本 | 前置条件 |
+| --- | --- |
+| `test_svd.py` | 安装匹配硬件的 torch、diffusers 与视频导出依赖；准备 SVD 权重和输入图；按本机环境修改脚本中的 Windows 模型、输入及输出路径 |
+| `test_i2v.py` | ComfyUI 服务默认位于 `127.0.0.1:8188`；安装工作流需要的节点、LTX 或 Wan 模型；在 ComfyUI 输入目录准备 `test_i2v_input.png` |
+| `test_animatediff.py` | ComfyUI 服务、AnimateDiff 节点、SDXL checkpoint 以及对应 motion model |
+
+在包含上述依赖的 Python 环境中，从仓库根目录执行：
+
+```bash
+python tests/test_svd.py
+python tests/test_i2v.py ltx
+python tests/test_i2v.py wan
+python tests/test_animatediff.py
+```
+
+仅运行自己已准备好环境的脚本。未运行的集成检查应记录为“未验证”，不能报告为“通过”。脚本退出码为零也不保证生成成功，例如 SVD 脚本找不到输入图时会直接返回；还需要检查生成日志及实际产物。
+
+## 持续集成
+
+工作流位于 `.github/workflows/offline-tests.yml`，覆盖 Ubuntu/Windows 与 Python 3.11/3.12 的四个组合。推送到 `main`、`ft_20260221_devlop_branch` 或向这些分支提出 PR 会触发检查，也可手动触发。
+
+CI 安装开发依赖、检查依赖兼容性、运行离线入口并检查已跟踪文件未被修改。CI 未配置真实 GPU 集成测试。只有远端对应作业成功后，才能确认相应平台组合通过；本地 Linux 测试不能替代 Windows 验证。
