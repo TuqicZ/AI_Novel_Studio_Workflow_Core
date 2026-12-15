@@ -17,7 +17,7 @@ class WebTaskTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name).resolve()
         (self.root / 'novels/input').mkdir(parents=True)
         (self.root / 'episodes').mkdir()
         spec = importlib.util.spec_from_file_location('offline_web_app', ROOT / 'backend/web/app.py')
