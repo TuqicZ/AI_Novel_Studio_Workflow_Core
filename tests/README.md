@@ -38,6 +38,8 @@ python tests/run_offline.py
 
 入口拦截 Python socket 连接、DNS 查询和 `subprocess.Popen`。即使业务代码捕获了这些拦截异常，命令仍返回非零退出码。该防护用于发现意外外部调用，不是针对不可信代码的操作系统沙箱。
 
+Windows 事件循环可能通过本机 TCP 创建 `socketpair` 作为线程唤醒通道。入口仅在线程内执行标准库 `socketpair` 创建期间允许其内部连接，退出或抛出异常后立即恢复限制；普通 `127.0.0.1` / localhost 服务连接仍被禁止。这不是对本机 Ollama、ComfyUI 或其他网络服务的放行。
+
 当前覆盖范围：
 
 | 测试文件 | 验证内容 |
@@ -45,9 +47,12 @@ python tests/run_offline.py
 | `test_workflow.py` | 中文章节解析、临时 SQLite 建档、Story Bible 与分集产物 |
 | `test_offline_pipeline.py` | 假生成器编排、产物传递、图像/视频降级、无配音、语速及单次运行内音色一致性、合成错误 |
 | `test_offline_web.py` | 临时应用根目录、任务排队与进度、成功/失败状态、请求验证、任务结果隔离 |
-| `test_offline_runner.py` | 测试失败退出码、网络/DNS/子进程拦截、被吞异常检测 |
+| `test_offline_runner.py` | 测试失败退出码、网络/DNS/子进程拦截、被吞异常检测、socketpair 与直接本机连接的边界 |
+| `test_offline_docs.py` | 四种语言 README 的导航和核心命令、本地链接、代码块及无脚本 SVG 流程图 |
 
 数据、日志目录和生成产物只写入自动清理的临时目录。Web 测试以受控任务替代真实线程，不验证真实并发执行。跨进程任务持久化、断点恢复及跨集音色一致性属于其他重构议题，不应将本轮基线测试当作这些能力已经实现的证明。
+
+Web 测试会规范化临时根目录，避免 Windows 短路径与应用解析后的长路径被误判为不同位置。文档测试只验证本地链接和固定技术信息，不会访问外部链接，也不能代替人工翻译审校。修改 README、流程图或贡献指南后同样需要运行离线入口。
 
 普通 unittest 发现也可执行：
 
