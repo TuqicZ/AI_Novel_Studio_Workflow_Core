@@ -183,6 +183,56 @@ class TaskServiceTests(unittest.TestCase):
         self.assertEqual(peak, 2)
         self.assertTrue(all(self.store.get(task_id)['state'] == 'succeeded' for task_id in task_ids))
 
+    def test_concurrent_submitters_cannot_exceed_admission_capacity(self):
+        service = self.make_service(max_workers=1, max_queued=1)
+        ready = threading.Barrier(8)
+
+        def submit(number):
+            ready.wait(timeout=10)
+            try:
+                return service.submit('test', {'number': number})
+            except TaskQueueFull:
+                return None
+
+        with ThreadPoolExecutor(max_workers=8) as callers:
+            admitted = [task_id for task_id in callers.map(submit, range(8)) if task_id]
+        self.assertEqual(len(admitted), 2)
+        self.assertEqual(len(self.store.recent()), 2)
+        self.assertEqual(len(self.executor.pending), 2)
+
+    def test_shutdown_waits_for_running_work_and_cancels_only_pending_work(self):
+        started = threading.Event()
+        release = threading.Event()
+        cancelled = threading.Event()
+
+        def handle(inputs, progress):
+            started.set()
+            if not release.wait(10):
+                raise TimeoutError('Test worker was not released')
+            return {'completed': True}
+
+        service = self.make_service(handle, max_workers=1, max_queued=1,
+                                    executor_factory=ThreadPoolExecutor)
+        first = service.submit('test', {})
+        self.assertTrue(started.wait(10))
+        second = service.submit('test', {})
+        service._futures[second].add_done_callback(
+            lambda future: cancelled.set() if future.cancelled() else None,
+        )
+        stopping = threading.Thread(target=service.shutdown)
+        stopping.start()
+        try:
+            self.assertTrue(cancelled.wait(10))
+            self.assertTrue(stopping.is_alive())
+            with self.assertRaises(TaskServiceUnavailable):
+                service.submit('test', {})
+        finally:
+            release.set()
+            stopping.join(timeout=10)
+        self.assertFalse(stopping.is_alive())
+        self.assertEqual(self.store.get(first)['state'], 'succeeded')
+        self.assertEqual(self.store.get(second)['state'], 'interrupted')
+
 
 if __name__ == '__main__':
     unittest.main()
