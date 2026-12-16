@@ -50,7 +50,7 @@ flowchart LR
 |---|---|
 | 运行环境 | Windows 10/11、Python 3.11+ |
 | Web 服务 | FastAPI + Uvicorn |
-| 数据存储 | SQLite（`database/studio.db`） |
+| 数据存储 | SQLite：小说库 `database/studio.db`，任务库 `database/tasks.db` |
 | 大模型 | Ollama + `qwen2.5:14b`（可选，失败自动回退规则引擎） |
 | 文生图 | SDXL（ComfyUI 便携版 `python_embeded` + torch ROCm） |
 | 图生视频 | Stable Video Diffusion（SVD / SVD-XT） |
@@ -155,6 +155,8 @@ python3 -m venv .venv
 |---|---|
 | `ollama.enabled / model` | 是否启用 Ollama 及模型名，关闭则用规则引擎 |
 | `workflow.episode_chapters` | 每集包含多少章 |
+| `tasks.max_workers` | Web 执行线程数，1–8，默认 1；不是 Uvicorn 进程数 |
+| `tasks.max_queued` | 额外准入名额，0–128，默认 16；总容量为 workers + queued |
 | `video.resolution / fps / shot_duration_seconds` | 成片分辨率、帧率、默认镜头时长 |
 | `video.subtitle` | 是否烧录字幕 |
 | `svd.python_path` | ComfyUI 便携版 `python_embeded\python.exe`（torch ROCm） |
@@ -170,6 +172,7 @@ python3 -m venv .venv
 
 | 产物 | 路径 |
 |---|---|
+| 持久任务记录 | `database/tasks.db` |
 | Story Bible | `story_bible/book_<id>.json` |
 | 分集剧本 | `episodes/book_<id>_EP<no>.json` |
 | 分镜脚本 | `output/book_<id>/EP<no>/script.json` |
@@ -184,6 +187,7 @@ python3 -m venv .venv
 - [VIDEO_DEMO.md](./VIDEO_DEMO.md)：与业界 AI 短剧流程的对照说明。
 - [tests/README.md](tests/README.md)：离线回归、硬件集成脚本及 CI 的验证边界。
 - [CONTRIBUTING.md](CONTRIBUTING.md)：议题认领、测试要求和多语言文档维护。
+- [docs/tasks.md](docs/tasks.md)：任务状态、队列容量、重启对账及单进程部署。
 
 ## 测试与支持范围
 
@@ -198,7 +202,9 @@ CI 配置覆盖 Ubuntu/Windows 与 Python 3.11/3.12；以最新 Actions 结果�
 
 ## 当前限制与安全边界
 
-- Web 任务保存在进程内存中，重启会丢失状态；同一分集重跑会删除中间目录，不支持可靠的并发生产或断点恢复。
+- Web 任务已持久化，历史可通过 `/api/tasks?limit=20` 或任务 ID 查询。重启时遗留的排队/运行任务会标记为 `interrupted`，不会自动重放；旧版内存任务无法追溯迁移。
+- 每个项目只启动一个 Web 执行进程；执行线程与队列有上限，满载返回 429，同分集活动任务重复提交返回 409。多 Uvicorn worker 共享任务库会被拒绝。
+- Web 同分集保护不覆盖直接运行 CLI。手动重跑仍会删除部分中间目录，尚无镜头断点续跑，操作前需保留所需产物。
 - 角色音色按本次运行的出场顺序分配，尚未持久化跨集映射。
 - Web 界面没有用户认证，请只绑定可信本机地址，不要直接暴露到公网。
 - 不要提交真实 API 密钥、私人小说、模型权重或生成媒体；调用在线提供方前确认数据传输范围。
@@ -209,5 +215,5 @@ CI 配置覆盖 Ubuntu/Windows 与 Python 3.11/3.12；以最新 Actions 结果�
 
 ## 说明
 
-- `models/`（权重）、`output/`（成片）、`.venv/`、`database/studio.db`、`logs/` 均已在 `.gitignore` 中排除，请按手册自行准备。
+- 模型、成片、虚拟环境、小说/任务数据库及锁文件均已忽略；新增小说输入也默认忽略，保留仓库自带演示文本。请按手册准备资源，不要提交私人数据。
 - 本项目仅用于本地学习与创作辅助。导入的小说文本版权归原作者所有，请勿用于侵权用途。

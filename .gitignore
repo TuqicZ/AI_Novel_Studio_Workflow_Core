@@ -7,8 +7,14 @@ __pycache__/
 
 # 运行时数据
 database/studio.db
+database/studio.db-*
+database/tasks.db
+database/tasks.db-*
+database/tasks.db.lock
 logs/
 novels/processed/
+novels/input/*
+!novels/input/demo_novel.txt
 
 # 大体积资产（按手册自行准备）
 models/
