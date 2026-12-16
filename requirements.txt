@@ -2,5 +2,6 @@ fastapi>=0.110
 uvicorn[standard]>=0.27
 python-multipart>=0.0.9
 requests>=2.31
+filelock>=3.13,<4
 edge-tts>=6.1
 imageio-ffmpeg>=0.4
