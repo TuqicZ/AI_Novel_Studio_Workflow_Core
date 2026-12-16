@@ -81,6 +81,8 @@ python3 -m venv .venv
 | --- | --- |
 | `ollama.enabled / model` | 啟用 Ollama 摘要與選擇模型 |
 | `workflow.episode_chapters` | 每集章節數 |
+| `tasks.max_workers` | 專案內執行緒數，1–8，預設 1；不是 Web 程序數 |
+| `tasks.max_queued` | 額外准入名額，0–128，預設 16 |
 | `video.resolution / fps` | 影片解析度與影格率 |
 | `video.subtitle` | 是否繪製字幕 |
 | `svd.python_path` | 包含 GPU 推論相依套件的 Python |
@@ -98,6 +100,7 @@ python3 -m venv .venv
 | 位置 | 內容 |
 | --- | --- |
 | `database/studio.db` | 執行時 SQLite 資料 |
+| `database/tasks.db` | 持久任務輸入參照、狀態、時間與結果 |
 | `story_bible/book_<id>.json` | Story Bible |
 | `episodes/book_<id>_EP<no>.json` | 分集劇本 |
 | `output/book_<id>/EP<no>/script.json` | 分鏡清單 |
@@ -126,6 +129,10 @@ python tests/run_offline.py
 
 ## 目前限制與貢獻
 
-Web 任務狀態儲存在記憶體中，重新啟動後會消失。同一分集重跑會刪除中間目錄，目前不支援可靠的並行製作或中斷續跑；音色對應也尚未跨集持久化。Web 介面沒有使用者認證，請只綁定可信的本機位址，不要直接暴露至網際網路。
+Web 任務歷史已持久化至 `database/tasks.db`，可透過 `/api/tasks?limit=20` 或任務 ID 查詢。重新啟動時，遺留的排隊與執行中任務會標記為 `interrupted`，不會自動重放；舊版記憶體任務無法追溯遷移。API 保留原有的 `status=done/error`，另以 `state` 表示完整生命週期。
+
+每個專案只執行一個 Web 程序，透過有限的執行緒與准入名額控制負載。佇列滿時回傳 429，同分集已有活動任務時回傳 409；第二個程序不能接管相同任務資料庫。設定與恢復細節請見[任務操作指南（簡體中文）](docs/tasks.md)。
+
+同分集保護只涵蓋此 Web 執行器，不包含直接使用 CLI。手動重跑仍會清除部分中間目錄，尚無影片斷點續跑；音色對應也尚未跨集持久化。上傳輸入沒有自動保留期限，需自行管理。Web 介面沒有使用者認證，請只綁定可信的本機位址，不要直接暴露至網際網路。
 
 請先閱讀[貢獻指南](CONTRIBUTING.md)，在現有 Issue 討論範圍，並提供可重現的驗證結果。不要上傳私人小說、憑證、模型權重或生成媒體。請尊重原作與模型的權利及授權；公開儲存庫本身不等於已提供明確的專案授權條款。
