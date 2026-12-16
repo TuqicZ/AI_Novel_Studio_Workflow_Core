@@ -81,6 +81,8 @@ Edit `config/settings.json` before running. Keep real credentials out of version
 | --- | --- |
 | `ollama.enabled / model` | Enable local Ollama summaries and select the model |
 | `workflow.episode_chapters` | Chapters per episode |
+| `tasks.max_workers` | Execution threads per project process, 1–8; default 1 |
+| `tasks.max_queued` | Additional admission slots, 0–128; default 16 |
 | `video.resolution / fps` | Output dimensions and frame rate |
 | `video.subtitle` | Enable subtitle rendering |
 | `svd.python_path` | Interpreter containing the GPU inference dependencies |
@@ -98,6 +100,7 @@ The `tts.fallback` setting does not currently control provider dispatch. An unav
 | Location | Contents |
 | --- | --- |
 | `database/studio.db` | Runtime SQLite records |
+| `database/tasks.db` | Durable task inputs, state, timestamps and results |
 | `story_bible/book_<id>.json` | Story Bible |
 | `episodes/book_<id>_EP<no>.json` | Episode scripts |
 | `output/book_<id>/EP<no>/script.json` | Shot list |
@@ -126,6 +129,10 @@ Dependency installation requires a package source or a prepared offline cache. T
 
 ## Known Limits and Contribution
 
-Web task state is held in memory and is lost on restart. Re-running an episode clears its intermediate directories; reliable concurrent production and resume are not yet supported. Voice assignments are not persisted across episodes. The web interface has no user authentication: bind it to a trusted local address, not the public internet.
+Web task history is persisted in `database/tasks.db` and can be queried through `/api/tasks?limit=20` or the task ID. Startup marks abandoned queued/running records as `interrupted` rather than replaying them. Old in-memory task history cannot be migrated. The API retains legacy `status=done/error` responses and adds the canonical `state` field.
+
+Run one web process per project, with bounded execution threads and admission capacity. A full queue returns 429; a duplicate active episode returns 409. A second process cannot take over the same task database. See the [task operations guide (Simplified Chinese)](docs/tasks.md) for configuration and recovery details.
+
+Episode protection applies to this web executor, not direct CLI invocations. Manually re-running an episode still clears intermediate directories; media checkpoint resume is not implemented. Voice assignments are not persisted across episodes. The web interface has no user authentication: bind it to a trusted local address, not the public internet. Uploaded inputs have no automatic retention policy and must be managed locally.
 
 Read the [contribution guide](CONTRIBUTING.md), discuss scope in an existing Issue, and attach reproducible validation results. Do not upload private novel text, credentials, model weights or generated media. Respect the rights and licenses of source texts and models; publication of a repository is not a substitute for an explicit project license.
