@@ -1,14 +1,18 @@
 from __future__ import annotations
-import threading, uuid, json
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
+import uuid, json
 from pathlib import Path
-from fastapi import FastAPI, UploadFile, File, Form
+from fastapi import APIRouter, FastAPI, UploadFile, File, Form, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse
+from starlette.concurrency import run_in_threadpool
+from backend.task_service import TaskQueueFull, TaskService, TaskServiceUnavailable, task_options
 from backend.workflow.importer import WorkflowImporter
 from backend.video.pipeline import VideoPipeline
 from database.db import connect, init_db
-ROOT=Path(__file__).resolve().parents[2]; (ROOT/'logs').mkdir(exist_ok=True); init_db(ROOT/'database/studio.db')
-app=FastAPI(title='AI Novel Studio Workflow Core',version='1.0')
-TASKS={}; LOCK=threading.Lock()
+from database.task_store import TaskConflict, TaskStore
+ROOT=Path(__file__).resolve().parents[2]
+router=APIRouter()
 INDEX='''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>AI短剧工作流</title>
 <style>
 body{font-family:Arial;max-width:980px;margin:40px auto;padding:0 20px;background:#f5f7fb;color:#182230}
@@ -75,35 +79,66 @@ async function pollVideo(id){
 function setVProgress(p,msg){p=Math.max(0,Math.min(100,Math.round(p)));vcurPct=p;vbar.style.width=p+'%';vpct.textContent=p+'%';if(msg)vst.textContent=msg}
 loadEps();
 </script></main></html>'''
-@app.get('/',response_class=HTMLResponse)
+@router.get('/',response_class=HTMLResponse)
 def index(): return INDEX
-@app.get('/api/health')
-def health(): return {'status':'ok','database':str(ROOT/'database/studio.db')}
-@app.post('/api/import')
-async def import_book(file:UploadFile=File(...),book_name:str=Form(''),episodes:int=Form(1)):
-    target=ROOT/'novels'/'input'/Path(file.filename).name; target.write_bytes(await file.read())
-    task_id=uuid.uuid4().hex
-    with LOCK: TASKS[task_id]={'status':'queued','progress':0,'message':'排队中…','result':None,'error':None}
-    def worker():
-        try:
-            def on_progress(p,msg):
-                with LOCK: TASKS[task_id].update(progress=p,message=msg)
-            result=WorkflowImporter(ROOT).run(target,book_name or None,episodes=max(1,min(100,episodes)),progress=on_progress)
-            with LOCK: TASKS[task_id].update(status='done',progress=100,message='完成',result=result)
-        except Exception as e:
-            with LOCK: TASKS[task_id].update(status='error',message=str(e),error=str(e))
-    threading.Thread(target=worker,daemon=True).start()
-    return {'task_id':task_id}
+@router.get('/api/health')
+def health(request: Request):
+    return {'status': 'ok', 'database': str(request.app.state.root / 'database/studio.db')}
 
-@app.get('/api/task/{task_id}')
-def task_status(task_id:str):
-    with LOCK: t=TASKS.get(task_id)
-    if not t:return JSONResponse(status_code=404,content={'error':'task not found'})
-    return t
 
-@app.get('/api/episodes')
-def episodes():
-    d=ROOT/'episodes'
+def public_task(task):
+    return {**task, 'status': {'succeeded': 'done', 'failed': 'error', 'interrupted': 'error'}.get(
+        task['state'], task['state'],
+    )}
+
+
+def submit_task(request, kind, inputs, resource_key=None):
+    try:
+        task_id = request.app.state.task_service.submit(kind, inputs, resource_key=resource_key)
+    except (TaskQueueFull, TaskConflict, TaskServiceUnavailable) as error:
+        status = 429 if isinstance(error, TaskQueueFull) else 409 if isinstance(error, TaskConflict) else 503
+        headers = {'Retry-After': '1'} if status == 429 else None
+        return JSONResponse(status_code=status, content={'error': str(error)}, headers=headers)
+    return {'task_id': task_id}
+
+
+@router.post('/api/import')
+async def import_book(request: Request, file: UploadFile = File(...), book_name: str = Form(''),
+                      episodes: int = Form(1)):
+    name = Path(file.filename or 'novel.txt').name
+    if name in ('', '.', '..'):
+        return JSONResponse(status_code=400, content={'error': 'Invalid file name'})
+    target = request.app.state.root / 'novels/input' / f'{uuid.uuid4().hex}_{name}'
+    try:
+        target.write_bytes(await file.read())
+        response = submit_task(request, 'import', {
+            'path': str(target), 'original_filename': name,
+            'book_name': book_name or Path(name).stem, 'episodes': max(1, min(100, episodes)),
+        })
+    except BaseException:
+        target.unlink(missing_ok=True)
+        raise
+    if isinstance(response, JSONResponse):
+        target.unlink(missing_ok=True)
+    return response
+
+
+@router.get('/api/task/{task_id}')
+def task_status(task_id: str, request: Request):
+    task = request.app.state.task_store.get(task_id)
+    if task is None:
+        return JSONResponse(status_code=404, content={'error': 'task not found'})
+    return public_task(task)
+
+
+@router.get('/api/tasks')
+def task_history(request: Request, limit: int = Query(20, ge=1, le=100)):
+    return [public_task(task) for task in request.app.state.task_store.recent(limit)]
+
+
+@router.get('/api/episodes')
+def episodes(request: Request):
+    d=request.app.state.root/'episodes'
     out=[]
     for p in sorted(d.glob('*.json')):
         try:
@@ -114,29 +149,61 @@ def episodes():
             out.append({'name':p.name,'book_id':None,'episode':None,'title':'','scenes':0})
     return out
 
-@app.post('/api/video')
-async def make_video(episode:str=Form('')):
+@router.post('/api/video')
+async def make_video(request: Request, episode:str=Form('')):
     if not episode:return JSONResponse(status_code=400,content={'error':'未指定分集'})
-    ep_path=ROOT/'episodes'/Path(episode).name
-    if not ep_path.exists():return JSONResponse(status_code=404,content={'error':'分集不存在'})
-    task_id=uuid.uuid4().hex
-    with LOCK: TASKS[task_id]={'status':'queued','progress':0,'message':'排队中…','result':None,'error':None}
-    def worker():
-        try:
-            def on_progress(p,msg):
-                with LOCK: TASKS[task_id].update(progress=p,message=msg)
-            result=VideoPipeline(ROOT).run(ep_path,progress=on_progress)
-            with LOCK: TASKS[task_id].update(status='done',progress=100,message='完成',result=result)
-        except Exception as e:
-            with LOCK: TASKS[task_id].update(status='error',message=str(e),error=str(e))
-    threading.Thread(target=worker,daemon=True).start()
-    return {'task_id':task_id}
-@app.get('/api/books')
-def books():
-    with connect(ROOT/'database/studio.db') as c:return [dict(r) for r in c.execute('SELECT * FROM books ORDER BY id DESC').fetchall()]
-@app.get('/api/books/{book_id}')
-def book(book_id:int):
-    with connect(ROOT/'database/studio.db') as c:
+    ep_path=request.app.state.root/'episodes'/Path(episode).name
+    if not ep_path.is_file():return JSONResponse(status_code=404,content={'error':'分集不存在'})
+    return submit_task(request, 'video', {'path': str(ep_path)}, resource_key=f'video:{ep_path.resolve()}')
+
+
+@router.get('/api/books')
+def books(request: Request):
+    with connect(request.app.state.root/'database/studio.db') as c:return [dict(r) for r in c.execute('SELECT * FROM books ORDER BY id DESC').fetchall()]
+@router.get('/api/books/{book_id}')
+def book(book_id:int, request: Request):
+    with connect(request.app.state.root/'database/studio.db') as c:
         b=c.execute('SELECT * FROM books WHERE id=?',(book_id,)).fetchone()
         if not b:return JSONResponse(status_code=404,content={'error':'book not found'})
         return {'book':dict(b),'chapters':[dict(r) for r in c.execute('SELECT id,chapter_no,title,summary,importance FROM chapters WHERE book_id=?',(book_id,))],'characters':[dict(r) for r in c.execute('SELECT * FROM characters WHERE book_id=?',(book_id,))],'events':[dict(r) for r in c.execute('SELECT * FROM events WHERE book_id=?',(book_id,))],'foreshadows':[dict(r) for r in c.execute('SELECT * FROM foreshadows WHERE book_id=?',(book_id,))]}
+
+
+def create_app(root=None, settings=None, *, executor_factory=ThreadPoolExecutor):
+    project_root = Path(root or ROOT).resolve()
+
+    @asynccontextmanager
+    async def lifespan(application):
+        config_path = project_root / 'config/settings.json'
+        configuration = settings if settings is not None else (
+            json.loads(config_path.read_text(encoding='utf-8')) if config_path.exists() else {}
+        )
+
+        def import_worker(inputs, progress):
+            return WorkflowImporter(project_root, settings=configuration).run(
+                Path(inputs['path']), inputs['book_name'], episodes=inputs['episodes'], progress=progress,
+            )
+
+        def video_worker(inputs, progress):
+            return VideoPipeline(project_root, settings=configuration).run(Path(inputs['path']), progress=progress)
+
+        store = TaskStore(project_root / 'database/tasks.db')
+        service = TaskService(store, {'import': import_worker, 'video': video_worker},
+                              executor_factory=executor_factory, **task_options(configuration))
+        service.start()
+        try:
+            init_db(project_root / 'database/studio.db')
+            for folder in ('logs', 'novels/input', 'episodes'):
+                (project_root / folder).mkdir(parents=True, exist_ok=True)
+            application.state.task_store = store
+            application.state.task_service = service
+            yield
+        finally:
+            await run_in_threadpool(service.shutdown)
+
+    application = FastAPI(title='AI Novel Studio Workflow Core', version='1.0', lifespan=lifespan)
+    application.state.root = project_root
+    application.include_router(router)
+    return application
+
+
+app = create_app()
