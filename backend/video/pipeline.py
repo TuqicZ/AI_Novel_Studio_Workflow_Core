@@ -27,7 +27,7 @@ class VideoPipeline:
         self._speaker_voices = {}
 
     def _voice_for(self, speaker):
-        """按说话人从音色池里分配音色：同一角色始终用同一音色。"""
+        """Assign voices in first-seen order within this instance, not across episodes."""
         speaker = (speaker or '').strip()
         if not speaker:
             return {}
@@ -49,6 +49,12 @@ class VideoPipeline:
         return int(w), int(h)
 
     def run(self, episode_path, progress=None):
+        """Render an episode, replacing its frames, audio, work and clips directories.
+
+        This method provides neither persistent checkpoints nor an execution lock.
+        Callers must serialize runs targeting the same episode. Provider fallbacks
+        can produce static or silent output rather than a full animated result.
+        """
         episode_path = Path(episode_path)
         episode = json.loads(episode_path.read_text(encoding='utf-8'))
         book_id = episode.get('book_id', 0)
