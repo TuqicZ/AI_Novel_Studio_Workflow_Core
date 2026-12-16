@@ -16,6 +16,7 @@ class TaskServiceUnavailable(RuntimeError):
 
 
 def task_options(settings):
+    """Read task settings without silently accepting misspelled capacity keys."""
     options = settings.get('tasks', {})
     if not isinstance(options, dict):
         raise ValueError('tasks must be a JSON object')
@@ -27,6 +28,7 @@ def task_options(settings):
 
 
 class TaskService:
+    """Bound admitted work to workers plus queue slots, with one owner per task database."""
     def __init__(self, store, handlers, *, max_workers=1, max_queued=16,
                  executor_factory=ThreadPoolExecutor):
         for name, value, minimum, maximum in (
@@ -48,6 +50,7 @@ class TaskService:
         self.log = logging.getLogger('tasks')
 
     def start(self):
+        """Acquire ownership before recovery so another live executor is never interrupted."""
         with self._mutex:
             if self._executor is not None:
                 raise TaskServiceUnavailable('Task service is already started or stopping')
@@ -69,6 +72,7 @@ class TaskService:
                 raise
 
     def submit(self, kind, inputs, *, resource_key=None):
+        """Persist before scheduling; the returned ID confirms admission, not completion."""
         with self._mutex:
             if not self._accepting:
                 raise TaskServiceUnavailable('Task service is not accepting work')
@@ -118,6 +122,7 @@ class TaskService:
             self._capacity.release()
 
     def shutdown(self):
+        """Reject new work, cancel queued futures and drain running handlers before unlocking."""
         with self._mutex:
             self._accepting = False
             executor = self._executor

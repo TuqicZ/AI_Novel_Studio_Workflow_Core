@@ -11,6 +11,7 @@ class TaskConflict(ValueError):
 
 
 class TaskStore:
+    """Keep task writes separate from long-running novel indexing transactions."""
     TRANSITIONS = {
         'running': ('queued',),
         'succeeded': ('running',),
@@ -57,6 +58,7 @@ class TaskStore:
         return task
 
     def create(self, task_id, kind, inputs, resource_key=None):
+        """Persist queued work and reserve its resource until the task becomes terminal."""
         payload = json.dumps(inputs, ensure_ascii=False)
         timestamp = now()
         try:
@@ -85,6 +87,7 @@ class TaskStore:
             )]
 
     def transition(self, task_id, state, *, result=None, error=None, message=None):
+        """Validate and update state atomically; terminal records cannot be restarted."""
         if state not in self.TRANSITIONS:
             raise ValueError(f'Unsupported task transition: {state}')
         result_json = json.dumps(result, ensure_ascii=False) if state == 'succeeded' else None
@@ -111,6 +114,7 @@ class TaskStore:
         return self.get(task_id)
 
     def progress(self, task_id, value, message):
+        """Keep running progress monotonic and ignore callbacks after completion."""
         value = max(0, min(100, int(value)))
         with connect(self.path) as connection:
             changed = connection.execute('''
@@ -120,7 +124,7 @@ class TaskStore:
         return bool(changed)
 
     def interrupt_unfinished(self, reason):
-        """Call only after acquiring exclusive ownership of task execution."""
+        """Mark abandoned records, without replaying work, under exclusive execution ownership."""
         timestamp = now()
         with connect(self.path) as connection:
             return connection.execute('''

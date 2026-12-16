@@ -6,6 +6,11 @@ class Chapter:
     number:int; title:str; content:str
 HEADING=re.compile(r"^\s*(?:第\s*[0-9零一二三四五六七八九十百千万两]+\s*[章节回部卷篇集]|Chapter\s+\d+|[0-9]+[、.．])[^\n]*",re.I|re.M)
 def parse_chapters(text:str)->list[Chapter]:
+    """Split recognized headings, falling back to paragraph blocks when none match.
+
+    Text before the first recognized heading is not emitted as a chapter.
+    Arabic digits in titles determine numbers; other titles use encounter order.
+    """
     text=text.replace('\r\n','\n').replace('\r','\n').strip()
     matches=list(HEADING.finditer(text))
     if not matches:
@@ -19,6 +24,7 @@ def parse_chapters(text:str)->list[Chapter]:
         out.append(Chapter(number,title,body))
     return out
 def decode_file(path, candidates=('utf-8-sig','utf-8','gb18030','big5')):
+    """Try encodings in order, then use lossy UTF-8 and report that fallback explicitly."""
     with open(path,'rb') as f:
         raw=f.read()
     for enc in candidates:
