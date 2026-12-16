@@ -1,13 +1,19 @@
 from pathlib import Path
+import inspect
+import json
 import re
 import unittest
 from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
+from backend.task_service import TaskService, task_options
+from backend.web.app import public_task
+from database.task_store import TaskStore
+
 
 ROOT = Path(__file__).resolve().parents[1]
 READMES = ('README.md', 'README.en.md', 'README.ja.md', 'README.zh-TW.md')
-DOCUMENTS = (*READMES, 'CONTRIBUTING.md', '使用手册.md', 'tests/README.md')
+DOCUMENTS = (*READMES, 'CONTRIBUTING.md', '使用手册.md', 'tests/README.md', 'docs/tasks.md')
 
 
 class DocumentationTests(unittest.TestCase):
@@ -16,7 +22,7 @@ class DocumentationTests(unittest.TestCase):
             with self.subTest(document=filename):
                 content = (ROOT / filename).read_text(encoding='utf-8')
                 self.assertTrue(content.startswith('# AI Novel Studio'))
-                for target in (*READMES, 'docs/assets/workflow.svg', 'CONTRIBUTING.md'):
+                for target in (*READMES, 'docs/assets/workflow.svg', 'CONTRIBUTING.md', 'docs/tasks.md'):
                     self.assertIn(f']({target})', content)
 
     def test_local_inline_links_resolve_inside_repository(self):
@@ -41,6 +47,8 @@ class DocumentationTests(unittest.TestCase):
             'requirements-dev.txt', 'ollama.enabled=false',
             'svd.python_path', 'tts.provider', 'ffmpeg.binary',
             '--host 127.0.0.1 --port 8000',
+            'tasks.max_workers', 'tasks.max_queued', 'database/tasks.db',
+            '/api/tasks?limit=20', 'interrupted',
         )
         for filename in READMES:
             content = (ROOT / filename).read_text(encoding='utf-8')
@@ -54,6 +62,21 @@ class DocumentationTests(unittest.TestCase):
             with self.subTest(document=filename):
                 fences = sum(line.startswith('```') for line in content.splitlines())
                 self.assertEqual(fences % 2, 0)
+
+    def test_task_configuration_example_matches_service_defaults(self):
+        content = (ROOT / 'docs/tasks.md').read_text(encoding='utf-8')
+        blocks = re.findall(r'```json\n(.*?)\n```', content, flags=re.DOTALL)
+        self.assertEqual(len(blocks), 1)
+        options = task_options(json.loads(blocks[0]))
+        parameters = inspect.signature(TaskService).parameters
+        self.assertEqual(options, {name: parameters[name].default for name in options})
+
+    def test_task_state_table_matches_legacy_response_mapping(self):
+        content = (ROOT / 'docs/tasks.md').read_text(encoding='utf-8')
+        for state in ('queued', *TaskStore.TRANSITIONS):
+            with self.subTest(state=state):
+                status = public_task({'state': state})['status']
+                self.assertIn(f'| `{state}` | `{status}` |', content)
 
     def test_workflow_svg_has_accessible_text_and_no_active_content(self):
         root = ET.parse(ROOT / 'docs/assets/workflow.svg').getroot()
