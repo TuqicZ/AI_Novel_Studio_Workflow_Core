@@ -5,11 +5,15 @@ from backend.video.pipeline import VideoPipeline
 ROOT = Path(__file__).resolve().parent
 
 
+def build_parser():
+    parser = argparse.ArgumentParser(description='AI Novel Studio 视频生产流水线')
+    parser.add_argument('--episode', required=True, help='分集剧本 JSON 路径，如 episodes/book_3_EP001.json')
+    parser.add_argument('--config', help='配置文件路径，默认 config/settings.json')
+    return parser
+
+
 def main():
-    p = argparse.ArgumentParser(description='AI Novel Studio 视频生产流水线')
-    p.add_argument('--episode', required=True, help='分集剧本 JSON 路径，如 episodes/book_3_EP001.json')
-    p.add_argument('--config', help='配置文件路径，默认 config/settings.json')
-    a = p.parse_args()
+    a = build_parser().parse_args()
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(name)s %(message)s')
     settings = None
     if a.config:
