@@ -166,3 +166,15 @@ class TaskStore:
                     'DELETE FROM background_tasks WHERE task_id=?', [(task_id,) for task_id in stale],
                 )
         return len(stale)
+
+    def counts(self):
+        """Count records per task state, always including zero-valued states."""
+        states = ('queued', 'running', 'succeeded', 'failed', 'interrupted')
+        result = {state: 0 for state in states}
+        with connect(self.path) as connection:
+            for row in connection.execute(
+                'SELECT state, COUNT(*) AS total FROM background_tasks GROUP BY state',
+            ):
+                result[row['state']] = row['total']
+        result['total'] = sum(result[state] for state in states)
+        return result

@@ -107,6 +107,17 @@ class TaskService:
         """Remove one finished task record; the store rejects queued or running tasks."""
         return self.store.delete_terminal(task_id)
 
+    def summary(self):
+        """Expose task state counts and configured capacity for operational checks."""
+        return {
+            'states': self.store.counts(),
+            'capacity': {
+                'max_workers': self.max_workers,
+                'max_queued': self.max_queued,
+                'history_limit': self.history_limit,
+            },
+        }
+
     def _execute(self, task_id):
         try:
             task = self.store.transition(task_id, 'running', message='Running')
