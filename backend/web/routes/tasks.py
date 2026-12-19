@@ -18,6 +18,11 @@ def task_status(task_id: str, request: Request):
     return public_task(task)
 
 
+@router.get('/api/tasks/summary')
+def task_summary(request: Request):
+    return request.app.state.task_service.summary()
+
+
 @router.get('/api/tasks')
 def task_history(request: Request, limit: int = Query(20, ge=1, le=100)):
     return [public_task(task) for task in request.app.state.task_store.recent(limit)]
