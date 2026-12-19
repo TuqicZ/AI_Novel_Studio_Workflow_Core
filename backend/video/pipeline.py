@@ -2,6 +2,7 @@ from __future__ import annotations
 import json, logging, os, shutil, uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from ..settings import load_settings, validate_settings
 from ..workflow.episode_schema import normalize_episode
 from .composer import Composer
 from .contracts import DEGRADE, STRICT, StageFailed, StageOutcome
@@ -28,7 +29,9 @@ class VideoPipeline:
     def __init__(self, root=None, settings=None, *, director=None, tts=None, sdxl=None,
                  svd=None, composer=None, policy=None):
         self.root = Path(root or Path(__file__).resolve().parents[2])
-        self.settings = dict(settings or json.loads((self.root / 'config/settings.json').read_text(encoding='utf-8')))
+        self.settings = dict(validate_settings(
+            settings if settings is not None else load_settings(self.root),
+        ))
         self.settings['_root'] = self.root
         self.log = logging.getLogger('video')
         self.director = director if director is not None else DirectorAgent(self.settings, self.log)
