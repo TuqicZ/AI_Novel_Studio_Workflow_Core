@@ -161,6 +161,7 @@ python3 -m venv .venv
 | `workflow.episode_chapters` | 每集包含多少章 |
 | `tasks.max_workers` | Web 执行线程数，1–8，默认 1；不是 Uvicorn 进程数 |
 | `tasks.max_queued` | 额外准入名额，0–128，默认 16；总容量为 workers + queued |
+| `tasks.history_limit` | 启动时保留的已结束任务数量，0–100000，默认 500；0 表示不自动清理 |
 | `video.resolution / fps / shot_duration_seconds` | 成片分辨率、帧率、默认镜头时长 |
 | `video.policy` | `degrade`（允许降级）或 `strict`（任一阶段降级即失败） |
 | `video.subtitle` | 是否烧录字幕 |
@@ -210,7 +211,7 @@ CI 配置覆盖 Ubuntu/Windows 与 Python 3.11/3.12；以最新 Actions 结果�
 
 ## 当前限制与安全边界
 
-- Web 任务已持久化，历史可通过 `/api/tasks?limit=20` 或任务 ID 查询。重启时遗留的排队/运行任务会标记为 `interrupted`，不会自动重放；旧版内存任务无法追溯迁移。
+- Web 任务已持久化，历史可通过 `/api/tasks?limit=20` 或任务 ID 查询；已结束任务可用 `DELETE /api/task/{id}` 删除，服务启动时按 `tasks.history_limit` 清理更早的终态记录。重启时遗留的排队/运行任务会标记为 `interrupted`，不会自动重放；旧版内存任务无法追溯迁移。
 - 每个项目只启动一个 Web 执行进程；执行线程与队列有上限，满载返回 429，同分集活动任务重复提交返回 409。多 Uvicorn worker 共享任务库会被拒绝。
 - 分集运行默认不清空中间目录：成功阶段按 `manifest.json` 指纹复用，成片合成后原子替换；同分集并发提交会被 `EpisodeBusy` 拒绝，只有 `regenerate=True` 才显式重新生成。
 - 角色音色按书籍持久化到 `config/voices_book_<id>.json`；覆盖无效或缺少当前提供方音色时会在结果 `voice_warnings` 中记录可见降级。
