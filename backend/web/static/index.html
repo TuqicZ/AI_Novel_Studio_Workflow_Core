@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI短剧工作流</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<main>
+<h1>AI Novel Studio · Workflow Core</h1>
+<p>TXT → 章节 → 摘要 → 人物/事件/伏笔 → Story Bible → 分集 JSON → 视频</p>
+<section>
+  <h2>① 小说建档</h2>
+  <form id="import-form">
+    <input type="file" name="file" accept=".txt" required>
+    <input name="book_name" placeholder="书名（可选）">
+    <input name="episodes" type="number" value="1" min="1" max="100">
+    <button id="import-button">开始建档</button>
+  </form>
+  <div id="import-progress" style="display:none">
+    <div class="bar"><div id="import-bar"></div></div>
+    <div><span class="pct" id="import-pct">0%</span> <span class="st" id="import-status"></span></div>
+  </div>
+  <pre id="import-output">等待导入…</pre>
+</section>
+<section>
+  <h2>② 视频生产</h2>
+  <p><select id="episode-select"></select><button id="video-button">生产视频</button></p>
+  <div id="video-progress" style="display:none">
+    <div class="bar"><div id="video-bar"></div></div>
+    <div><span class="pct" id="video-pct">0%</span> <span class="st" id="video-status"></span></div>
+  </div>
+  <pre id="video-output">正在加载分集列表…</pre>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

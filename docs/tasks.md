@@ -12,7 +12,7 @@ Web 建档和视频生产使用持久任务服务。该服务为本机单进程�
 
 任务库独立于小说库，因为建档过程中可能持有小说库的写事务，同时还需要更新任务进度。共用一个 SQLite 写事务会使回调等待自身释放锁。
 
-应用通过 `create_app()` 创建，数据库初始化与执行器启动发生在 FastAPI lifespan 中，而不是模块导入时。正常启动会创建缺少的任务表，不删除现有小说数据。
+应用通过 `create_app()` 创建，数据库初始化与执行器启动发生在 FastAPI lifespan 中，而不是模块导入时。正常启动会创建缺少的任务表，不删除现有小说数据。应用工厂支持注入 `task_store`、`task_service` 与 `database_path` 便于测试；页面与脚本位于 `backend/web/static/`，接口按功能拆分在 `backend/web/routes/`，详见 [Web 结构说明](web.md)。
 
 ## 状态与接口兼容
 
