@@ -23,7 +23,7 @@ A locally orchestrated workflow that turns TXT novels into chapter records, a St
 - Compose video and subtitles with FFmpeg, through CLI scripts or the FastAPI web interface.
 - Validate storyboards before generation and report structured stage outcomes; choose a allow-fallback or strict policy.
 
-See the [video contract guide (Simplified Chinese)](docs/video.md) for generator protocols, validation and degradation details.
+See the [video contract guide (Simplified Chinese)](docs/video.md) for generator protocols, validation and degradation details, and the [web structure guide (Simplified Chinese)](docs/web.md) for static assets, routers and lifecycle injection.
 
 Translated documentation does not imply a translated interface or support for every novel language. Validate non-Chinese chapter formats before relying on the parser.
 
