@@ -37,11 +37,14 @@ Web 建档和视频生产使用持久任务服务。该服务为本机单进程�
 | POST | `/api/import` | multipart 上传，成功返回 `task_id` |
 | POST | `/api/video` | 指定分集，成功返回 `task_id` |
 | GET | `/api/task/{task_id}` | 查询单个任务；不存在返回 404 |
+| POST | `/api/task/{task_id}/cancel` | 取消仍处于排队状态的任务；已开始/已结束返回 409，不存在返回 404 |
 | DELETE | `/api/task/{task_id}` | 删除已结束任务；排队/运行中返回 409，不存在返回 404 |
 | GET | `/api/tasks?limit=20` | 按创建时间倒序返回历史，limit 为 1–100 |
 | GET | `/api/tasks/summary` | 返回各状态任务计数与当前容量配置 |
 
 `/api/tasks/summary` 返回 `states`（`queued`/`running`/`succeeded`/`failed`/`interrupted` 与 `total`）和 `capacity`（`max_workers`、`max_queued`、`history_limit`），用于本机运维检查，不包含任务输入或结果内容。
+
+取消只针对仍处于 `queued` 的任务：记录会立即变为 `interrupted`（`error` 说明在启动前被取消），执行器跳过该任务并释放准入名额；已经开始运行的处理器不会被强行终止。
 
 以下是本机 Bash 示例；先启动 Web 服务。Windows 可使用 `curl.exe` 并调整文件路径：
 
