@@ -25,18 +25,18 @@ class VideoPipeline:
     """
 
     def __init__(self, root=None, settings=None, *, director=None, tts=None, sdxl=None,
-                 svd=None, composer=None, policy=DEGRADE):
+                 svd=None, composer=None, policy=None):
         self.root = Path(root or Path(__file__).resolve().parents[2])
         self.settings = dict(settings or json.loads((self.root / 'config/settings.json').read_text(encoding='utf-8')))
         self.settings['_root'] = self.root
         self.log = logging.getLogger('video')
-        self.policy = validate_policy(policy)
         self.director = director if director is not None else DirectorAgent(self.settings, self.log)
         self.tts = tts if tts is not None else TTS(self.settings, self.log)
         self.sdxl = sdxl if sdxl is not None else SDXLGenerator(self.settings, self.log)
         self.composer = composer if composer is not None else Composer(self.settings, self.log)
         self.svd = svd if svd is not None else SVDGenerator(self.settings, self.log)
         self.vcfg = self.settings.get('video', {})
+        self.policy = validate_policy(policy if policy is not None else self.vcfg.get('policy', DEGRADE))
         self._voice_cast = None
         self._outcomes = []
 
