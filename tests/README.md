@@ -50,6 +50,8 @@ Windows 事件循环可能通过本机 TCP 创建 `socketpair` 作为线程唤�
 | `test_offline_voice_cast.py` | 书籍级音色映射持久化、出场顺序变化、别名、手动覆盖、提供方切换与损坏文件 |
 | `test_offline_resume.py` | 并发提交拒绝、中断续跑、缺失产物重生成、配置失效、原子发布与显式重新生成 |
 | `test_offline_web_split.py` | 静态资源服务与目录穿越防护、路由注册、存储/服务注入与前端错误处理 |
+| `test_offline_settings_policy.py` | `video.policy` 默认值、设置读取、显式覆盖与非法取值 |
+| `test_offline_cli.py` | `run_video.py` 参数解析默认值、`--regenerate` 透传 |
 | `test_offline_web.py` | 应用工厂、持久历史、重启状态、429/409、上传隔离与真实建档事务兼容 |
 | `test_offline_task_store.py` | SQLite 任务迁移、进度、终态保护、并发资源预留和历史重开 |
 | `test_offline_task_service.py` | 有界准入、真实执行线程上限、并发提交、所有权锁和停止时排队/运行任务处理 |
