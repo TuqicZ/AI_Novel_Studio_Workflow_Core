@@ -98,6 +98,10 @@ class TaskService:
         future.add_done_callback(lambda completed: self._completed(task_id, completed))
         return task_id
 
+    def delete(self, task_id):
+        """Remove one finished task record; the store rejects queued or running tasks."""
+        return self.store.delete_terminal(task_id)
+
     def _execute(self, task_id):
         try:
             task = self.store.transition(task_id, 'running', message='Running')
