@@ -19,7 +19,7 @@
 - **小说建档**：自动识别章节标题，多编码解码（UTF-8 / GB18030 / BIG5），生成章节库与摘要。
 - **结构化抽取**：本地规则引擎抽取人物、事件、伏笔；安装 Ollama 后可用 `qwen2.5:14b` 增强章节摘要。
 - **Story Bible**：输出角色、时间线、伏笔、章节摘要，作为人工校对和跨集复用的依据，不保证生成内容自动一致。
-- **分集剧本**：按 `episode_chapters` 自动把章节编排为 `episodes/book_X_EPnnn.json`。
+- **分集剧本**：按 `episode_chapters` 自动把章节编排为 `episodes/book_X_EPnnn.json`；文件带 `schema_version`，旧文件读取时自动规范化，未知高版本会报错。
 - **导演 Agent**：把分集剧本拆成镜头（景别/运镜/英文提示词/说话人/情绪/台词/时长），提供角色提示信息；视觉一致性仍需要检查。
 - **画面生成**：调用 ComfyUI 便携版内置的 `python_embeded`（含 torch ROCm）跑 SDXL 文生图。
 - **图生视频**：SVD（Stable Video Diffusion）将定妆图动态化，再插帧到目标帧率。

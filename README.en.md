@@ -16,7 +16,7 @@ A locally orchestrated workflow that turns TXT novels into chapter records, a St
 
 - Decode UTF-8, GB18030 and BIG5 text and split chapters using rules primarily designed for Chinese novels.
 - Extract characters, events and unresolved clues with local rules; optionally enhance summaries with Ollama.
-- Export a Story Bible and episode JSON for inspection and reuse. Consistency still requires editorial review.
+- Export a Story Bible and episode JSON for inspection and reuse. Episode JSON carries `schema_version`; legacy files are normalized on read and newer versions are rejected. Consistency still requires editorial review.
 - Produce shot descriptions, prompts, dialogue, speakers, emotions and durations through a director stage.
 - Generate SDXL frames and optional SVD clips using a separately configured inference interpreter.
 - Synthesize speech with MiniMax, falling back to the online edge-tts service; persist a per-book voice mapping that supports manual overrides.

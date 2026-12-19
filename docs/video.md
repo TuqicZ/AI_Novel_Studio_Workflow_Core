@@ -20,6 +20,7 @@
 
 - 分辨率必须是 `宽x高` 形式的偶数整数，范围 64–8192；非法配置在调用导演 Agent 之前抛出 `ContractError`。
 - 分集 JSON 的 `book_id`、`episode` 必须为整数，`scenes` 必须为列表；现有 `episodes/*.json` 无需迁移。
+- 分集文件使用 `schema_version` 标识格式版本（当前为 1）。导入器写出 v1；读取不带版本号的旧文件时按 v0 在内存中补全默认 `book_id`/`episode`/`scenes`/`characters` 并升级为 v1，不改写原文件；高于当前支持的版本会在生成前抛出 `EpisodeSchemaError` 显式失败。
 - 分镜必须为非空列表，每个镜头包含字符串 `prompt` 和 2–10 秒之间的数值 `duration`；缺失必填字段或非法时长在画面、视频、配音生成之前报错。
 
 ## 降级与严格策略

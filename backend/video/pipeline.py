@@ -2,6 +2,7 @@ from __future__ import annotations
 import json, logging, os, shutil, uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from ..workflow.episode_schema import normalize_episode
 from .composer import Composer
 from .contracts import DEGRADE, STRICT, StageFailed, StageOutcome
 from .validation import validate_episode, validate_policy, validate_resolution, validate_shots
@@ -96,7 +97,7 @@ class VideoPipeline:
         """
         self._outcomes = []
         episode_path = Path(episode_path)
-        episode = validate_episode(json.loads(episode_path.read_text(encoding='utf-8')))
+        episode = validate_episode(normalize_episode(json.loads(episode_path.read_text(encoding='utf-8'))))
         width, height = validate_resolution(self.vcfg.get('resolution', '1280x720'))
         book_id = episode.get('book_id', 0)
         ep_no = episode.get('episode', 1)

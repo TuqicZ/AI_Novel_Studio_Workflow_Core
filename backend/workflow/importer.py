@@ -62,6 +62,6 @@ class WorkflowImporter:
         for i in range(count):
             subset=chs[i*size:(i+1)*size]
             if not subset: break
-            ep={'episode':i+1,'book_id':bid,'title':subset[0]['title'],'duration_seconds':180,'characters':chars[:12],'scenes':[{'scene':j+1,'chapter_no':x['chapter_no'],'location':'待导演Agent确定','action':x['summary'],'dialogue':[],'video_provider':'comfyui'} for j,x in enumerate(subset)]}
+            ep={'schema_version':1,'episode':i+1,'book_id':bid,'title':subset[0]['title'],'duration_seconds':180,'characters':chars[:12],'scenes':[{'scene':j+1,'chapter_no':x['chapter_no'],'location':'待导演Agent确定','action':x['summary'],'dialogue':[],'video_provider':'comfyui'} for j,x in enumerate(subset)]}
             p=outdir/f'book_{bid}_EP{i+1:03d}.json'; p.write_text(json.dumps(ep,ensure_ascii=False,indent=2),encoding='utf-8'); result.append(str(p))
         return result
