@@ -55,6 +55,7 @@ Windows 事件循环可能通过本机 TCP 创建 `socketpair` 作为线程唤�
 | `test_offline_tts_fallback.py` | `tts.provider`/`tts.fallback` 链解析、跳过禁用提供方、按序回退与全部失败降级 |
 | `test_offline_task_retention.py` | 终态任务删除、活动任务拒绝删除、启动清理保留最近记录与 `tasks.history_limit` 校验 |
 | `test_offline_task_delete_api.py` | `DELETE /api/task/{id}` 的 409/200/404 行为与启动清理后的历史查询 |
+| `test_offline_task_summary.py` | 状态计数、容量汇总及 `/api/tasks/summary` 接口 |
 | `test_offline_web.py` | 应用工厂、持久历史、重启状态、429/409、上传隔离与真实建档事务兼容 |
 | `test_offline_task_store.py` | SQLite 任务迁移、进度、终态保护、并发资源预留和历史重开 |
 | `test_offline_task_service.py` | 有界准入、真实执行线程上限、并发提交、所有权锁和停止时排队/运行任务处理 |
