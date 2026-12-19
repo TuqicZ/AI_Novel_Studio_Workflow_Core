@@ -136,7 +136,7 @@ Dependency installation requires a package source or a prepared offline cache. T
 
 ## Known Limits and Contribution
 
-Web task history is persisted in `database/tasks.db` and can be queried through `/api/tasks?limit=20` or the task ID; `/api/tasks/summary` reports state counts and capacity. Queued tasks can be cancelled with `POST /api/task/{id}/cancel`, finished tasks can be removed with `DELETE /api/task/{id}`, and startup keeps only the newest `tasks.history_limit` terminal records. Startup marks abandoned queued/running records as `interrupted` rather than replaying them. Old in-memory task history cannot be migrated. The API retains legacy `status=done/error` responses and adds the canonical `state` field.
+Web task history is persisted in `database/tasks.db` and can be queried through `/api/tasks?limit=20` or the task ID; `/api/tasks/summary` reports state counts and capacity. The page history panel lists recent tasks and can cancel queued tasks or delete finished ones; the same operations are available through `POST /api/task/{id}/cancel` and `DELETE /api/task/{id}`, and startup keeps only the newest `tasks.history_limit` terminal records. Startup marks abandoned queued/running records as `interrupted` rather than replaying them. Old in-memory task history cannot be migrated. The API retains legacy `status=done/error` responses and adds the canonical `state` field.
 
 Run one web process per project, with bounded execution threads and admission capacity. A full queue returns 429; a duplicate active episode returns 409. A second process cannot take over the same task database. See the [task operations guide (Simplified Chinese)](docs/tasks.md) for configuration and recovery details.
 
