@@ -61,6 +61,7 @@ CLI のみを利用する場合：
 ```powershell
 .\.venv\Scripts\python.exe run_workflow.py --input novels/input/demo_novel.txt --episodes 2
 .\.venv\Scripts\python.exe run_video.py --episode episodes/book_1_EP001.json
+# キャッシュを無視してすべて再生成する場合は --regenerate を追加
 ```
 
 エピソードには実際に出力されたパスを指定してください。`book_1_EP001.json` は例です。テキスト整理の CLI は `--book-name` と `--author` にも対応します。
@@ -87,6 +88,7 @@ Ollama を利用しない場合は、実行前に `ollama.enabled` を無効に�
 | `tasks.max_workers` | プロジェクトの実行スレッド数。1–8、既定値 1 |
 | `tasks.max_queued` | 追加の受付枠。0–128、既定値 16 |
 | `video.resolution / fps` | 出力解像度とフレームレート |
+| `video.policy` | `degrade`（フォールバック許可）または `strict`（段階が劣化したら失敗） |
 | `video.subtitle` | 字幕の描画 |
 | `svd.python_path` | GPU 推論用の Python |
 | `svd.model_path` | SVD モデルのディレクトリ。通常は `models/svd` |

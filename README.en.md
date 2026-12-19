@@ -61,6 +61,7 @@ To use the CLI instead:
 ```powershell
 .\.venv\Scripts\python.exe run_workflow.py --input novels/input/demo_novel.txt --episodes 2
 .\.venv\Scripts\python.exe run_video.py --episode episodes/book_1_EP001.json
+# Append --regenerate to ignore cached manifest stages and rebuild everything
 ```
 
 Use the episode path actually returned by indexing; `book_1_EP001.json` is an example. The indexer also accepts `--book-name` and `--author`.
@@ -87,6 +88,7 @@ Edit `config/settings.json` before running. Keep real credentials out of version
 | `tasks.max_workers` | Execution threads per project process, 1–8; default 1 |
 | `tasks.max_queued` | Additional admission slots, 0–128; default 16 |
 | `video.resolution / fps` | Output dimensions and frame rate |
+| `video.policy` | `degrade` (allow fallbacks) or `strict` (fail on any degraded stage) |
 | `video.subtitle` | Enable subtitle rendering |
 | `svd.python_path` | Interpreter containing the GPU inference dependencies |
 | `svd.model_path` | SVD model directory; normally `models/svd` |

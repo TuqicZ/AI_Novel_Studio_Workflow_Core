@@ -61,6 +61,7 @@ git switch ft_20260221_devlop_branch
 ```powershell
 .\.venv\Scripts\python.exe run_workflow.py --input novels/input/demo_novel.txt --episodes 2
 .\.venv\Scripts\python.exe run_video.py --episode episodes/book_1_EP001.json
+# 忽略快取、全部重新生成時附加 --regenerate
 ```
 
 請使用建檔實際回傳的分集路徑；`book_1_EP001.json` 只是範例。建檔 CLI 也支援 `--book-name` 和 `--author`。
@@ -87,6 +88,7 @@ python3 -m venv .venv
 | `tasks.max_workers` | 專案內執行緒數，1–8，預設 1；不是 Web 程序數 |
 | `tasks.max_queued` | 額外准入名額，0–128，預設 16 |
 | `video.resolution / fps` | 影片解析度與影格率 |
+| `video.policy` | `degrade`（允許降級）或 `strict`（任一階段降級即失敗） |
 | `video.subtitle` | 是否繪製字幕 |
 | `svd.python_path` | 包含 GPU 推論相依套件的 Python |
 | `svd.model_path` | SVD 模型目錄，通常為 `models/svd` |
