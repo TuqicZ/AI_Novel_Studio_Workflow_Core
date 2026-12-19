@@ -49,7 +49,7 @@ Windows 事件循环可能通过本机 TCP 创建 `socketpair` 作为线程唤�
 | `test_offline_contracts.py` | 注入假生成器、生成前校验、结构化阶段结果、降级与严格策略、阶段失败记录 |
 | `test_offline_voice_cast.py` | 书籍级音色映射持久化、出场顺序变化、别名、手动覆盖、提供方切换与损坏文件 |
 | `test_offline_resume.py` | 并发提交拒绝、中断续跑、缺失产物重生成、配置失效、原子发布与显式重新生成 |
-| `test_offline_web_split.py` | 静态资源服务与目录穿越防护、路由注册、存储/服务注入与前端错误处理 |
+| `test_offline_web_split.py` | 静态资源服务与目录穿越防护、路由注册、存储/服务注入、任务历史面板与前端错误处理 |
 | `test_offline_settings_policy.py` | `video.policy` 默认值、设置读取、显式覆盖与非法取值 |
 | `test_offline_cli.py` | `run_video.py`/`run_workflow.py` 参数解析默认值、`--regenerate` 透传与分集数下限 |
 | `test_offline_tts_fallback.py` | `tts.provider`/`tts.fallback` 链解析、跳过禁用提供方、按序回退与全部失败降级 |
