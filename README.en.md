@@ -87,6 +87,7 @@ Edit `config/settings.json` before running. Keep real credentials out of version
 | `workflow.episode_chapters` | Chapters per episode |
 | `tasks.max_workers` | Execution threads per project process, 1–8; default 1 |
 | `tasks.max_queued` | Additional admission slots, 0–128; default 16 |
+| `tasks.history_limit` | Finished task records kept on startup, 0–100000; default 500, 0 disables pruning |
 | `video.resolution / fps` | Output dimensions and frame rate |
 | `video.policy` | `degrade` (allow fallbacks) or `strict` (fail on any degraded stage) |
 | `video.subtitle` | Enable subtitle rendering |
@@ -135,7 +136,7 @@ Dependency installation requires a package source or a prepared offline cache. T
 
 ## Known Limits and Contribution
 
-Web task history is persisted in `database/tasks.db` and can be queried through `/api/tasks?limit=20` or the task ID. Startup marks abandoned queued/running records as `interrupted` rather than replaying them. Old in-memory task history cannot be migrated. The API retains legacy `status=done/error` responses and adds the canonical `state` field.
+Web task history is persisted in `database/tasks.db` and can be queried through `/api/tasks?limit=20` or the task ID. Finished tasks can be removed with `DELETE /api/task/{id}`, and startup keeps only the newest `tasks.history_limit` terminal records. Startup marks abandoned queued/running records as `interrupted` rather than replaying them. Old in-memory task history cannot be migrated. The API retains legacy `status=done/error` responses and adds the canonical `state` field.
 
 Run one web process per project, with bounded execution threads and admission capacity. A full queue returns 429; a duplicate active episode returns 409. A second process cannot take over the same task database. See the [task operations guide (Simplified Chinese)](docs/tasks.md) for configuration and recovery details.
 
