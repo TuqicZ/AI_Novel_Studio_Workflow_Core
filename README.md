@@ -25,6 +25,7 @@
 - **图生视频**：SVD（Stable Video Diffusion）将定妆图动态化，再插帧到目标帧率。
 - **多角色配音**：MiniMax（云端、多音色）失败时尝试 edge-tts（联网语音服务）；单次运行内按角色分配音色，按情绪调整语速。
 - **自动合成**：FFmpeg 逐镜合成、拼接、烧录字幕，输出成片。
+- **阶段契约**：分镜在生成前校验，各阶段输出结构化状态与降级原因；可切换允许降级或严格失败策略。
 - **两种入口**：Web 界面（FastAPI）与命令行脚本。
 
 ## 处理流程
@@ -188,6 +189,7 @@ python3 -m venv .venv
 - [tests/README.md](tests/README.md)：离线回归、硬件集成脚本及 CI 的验证边界。
 - [CONTRIBUTING.md](CONTRIBUTING.md)：议题认领、测试要求和多语言文档维护。
 - [docs/tasks.md](docs/tasks.md)：任务状态、队列容量、重启对账及单进程部署。
+- [docs/video.md](docs/video.md)：生成器协议、生成前校验与降级/严格策略。
 
 ## 测试与支持范围
 
