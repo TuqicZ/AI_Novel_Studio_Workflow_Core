@@ -161,6 +161,7 @@ python3 -m venv .venv
 | `tasks.max_workers` | Web 执行线程数，1–8，默认 1；不是 Uvicorn 进程数 |
 | `tasks.max_queued` | 额外准入名额，0–128，默认 16；总容量为 workers + queued |
 | `video.resolution / fps / shot_duration_seconds` | 成片分辨率、帧率、默认镜头时长 |
+| `video.policy` | `degrade`（允许降级）或 `strict`（任一阶段降级即失败） |
 | `video.subtitle` | 是否烧录字幕 |
 | `svd.python_path` | ComfyUI 便携版 `python_embeded\python.exe`（torch ROCm） |
 | `svd.model_path` | SVD 模型目录，默认 `models/svd` |
