@@ -19,7 +19,7 @@
 - 輸出 Story Bible 與分集 JSON，供人工檢查及重複利用；分集 JSON 帶 `schema_version`，舊檔讀取時會自動正規化，未知的更高版本會報錯；不保證生成內容自動維持一致。
 - 由導演階段產生鏡頭、提示詞、說話者、情緒、台詞與時長。
 - 透過另外設定的推論 Python 產生 SDXL 圖片及 SVD 影片片段。
-- 使用 MiniMax 配音，失敗時嘗試線上 edge-tts 服務；依書籍持久化角色音色對應，並支援手動覆寫。
+- 使用 MiniMax 配音，失敗時嘗試線上 edge-tts 服務；依書籍持久化角色音色對應，並支援手動覆寫與 CLI `--voice-override SPEAKER=PROVIDER:VOICE`。
 - 以 FFmpeg 合成影片與字幕，提供 CLI 與 FastAPI Web 介面。
 - 生成前驗證鏡頭腳本，並以結構化欄位回報各階段狀態與降級原因；可切換允許降級或嚴格失敗策略。
 

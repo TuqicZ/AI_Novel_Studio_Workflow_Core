@@ -53,6 +53,7 @@
 - 覆盖缺少当前提供方音色、覆盖为空或角色没有当前提供方可用音色时，流水线退回音色池分配并在结果 `voice_warnings` 中记录可见降级，而不是静默使用错误 ID。
 - 不同书籍使用各自的文件，互不影响；损坏的映射文件会抛出 `VoiceCastError`，不会静默重置既有映射。
 - 旧项目首次运行时会自动创建映射文件；删除该文件即重新分配。
+- 命令行可用 `--voice-override SPEAKER=PROVIDER:VOICE`（可重复）临时覆盖音色，例如 `--voice-override Alice=minimax:male-qn-qingse`；`VideoPipeline.run(..., voice_overrides=...)` 接受同样的嵌套字典。覆盖会写入书籍映射并参与音频指纹，因此变更覆盖会正确使对应配音缓存失效。
 
 ## 语音提供方回退分派
 

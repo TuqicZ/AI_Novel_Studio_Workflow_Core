@@ -5,10 +5,12 @@ from .contracts import DEGRADE, STRICT, StageFailed, StageOutcome
 from .episode_lock import EpisodeBusy, EpisodeLock
 from .tts import TTSError, resolve_provider_chain
 from .validation import ContractError
-from .voice_cast import VoiceCast, VoiceCastError
+from .voice_cast import (
+    VoiceCast, VoiceCastError, build_voice_overrides, parse_voice_override,
+)
 
 __all__ = [
     'ContractError', 'DEGRADE', 'EpisodeBusy', 'EpisodeLock', 'STRICT',
     'StageFailed', 'StageOutcome', 'TTSError', 'VoiceCast', 'VoiceCastError',
-    'resolve_provider_chain',
+    'build_voice_overrides', 'parse_voice_override', 'resolve_provider_chain',
 ]
