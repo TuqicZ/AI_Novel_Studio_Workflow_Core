@@ -98,6 +98,7 @@ start_windows.bat
 
 # 生产某一集视频
 .venv\Scripts\python.exe run_video.py --episode episodes/book_1_EP001.json
+# 忽略 manifest 缓存、全部重新生成时追加 --regenerate
 ```
 
 > Ollama 不可用时可回退规则引擎；SDXL/SVD 不可用时可能使用占位画面或静态图。配音失败时可能没有音频。视频合成仍需要可用的 FFmpeg；这些降级结果不等于完整动画制作成功。
