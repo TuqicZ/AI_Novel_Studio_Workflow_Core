@@ -2,6 +2,7 @@
 import argparse, json, logging, sys
 from pathlib import Path
 from backend.video.pipeline import VideoPipeline
+from backend.video.voice_cast import build_voice_overrides
 ROOT = Path(__file__).resolve().parent
 
 
@@ -11,6 +12,8 @@ def build_parser():
     parser.add_argument('--config', help='配置文件路径，默认 config/settings.json')
     parser.add_argument('--regenerate', action='store_true',
                         help='忽略 manifest 缓存并重新生成全部阶段')
+    parser.add_argument('--voice-override', action='append', metavar='SPEAKER=PROVIDER:VOICE',
+                        help='覆盖指定角色的音色，可重复，例如 Alice=minimax:male-qn-qingse')
     return parser
 
 
@@ -24,7 +27,10 @@ def main():
     def prog(pct, msg):
         print(f'[{pct:>3}%] {msg}', file=sys.stderr, flush=True)
 
-    result = VideoPipeline(ROOT, settings).run(a.episode, progress=prog, regenerate=a.regenerate)
+    result = VideoPipeline(ROOT, settings).run(
+        a.episode, progress=prog, regenerate=a.regenerate,
+        voice_overrides=build_voice_overrides(a.voice_override),
+    )
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
