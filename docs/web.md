@@ -14,7 +14,7 @@ Web 层按静态资源、路由模块和应用工厂拆分，保留原有单页�
 | `backend/web/routes/pages.py` | `/` 与 `/static/{filename}`，拒绝目录穿越 |
 | `backend/web/routes/imports.py` | `POST /api/import` 小说上传 |
 | `backend/web/routes/video.py` | `POST /api/video` 视频任务提交 |
-| `backend/web/routes/tasks.py` | `GET /api/task/{task_id}` 与 `GET /api/tasks` |
+| `backend/web/routes/tasks.py` | `GET /api/task/{task_id}`、`DELETE /api/task/{task_id}` 与 `GET /api/tasks` |
 | `backend/web/routes/catalog.py` | 健康检查、分集列表与书籍查询 |
 | `backend/web/dependencies.py` | `public_task` 兼容映射与 `submit_task` 错误转换 |
 | `backend/web/app.py` | `create_app()` 应用工厂、后台 worker 与 `app` 实例 |

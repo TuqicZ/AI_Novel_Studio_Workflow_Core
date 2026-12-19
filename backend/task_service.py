@@ -20,19 +20,21 @@ def task_options(settings):
     options = settings.get('tasks', {})
     if not isinstance(options, dict):
         raise ValueError('tasks must be a JSON object')
-    unknown = set(options) - {'max_workers', 'max_queued'}
+    unknown = set(options) - {'max_workers', 'max_queued', 'history_limit'}
     if unknown:
         raise ValueError(f'Unknown task settings: {sorted(unknown)}')
     return {'max_workers': options.get('max_workers', 1),
-            'max_queued': options.get('max_queued', 16)}
+            'max_queued': options.get('max_queued', 16),
+            'history_limit': options.get('history_limit', 500)}
 
 
 class TaskService:
     """Bound admitted work to workers plus queue slots, with one owner per task database."""
     def __init__(self, store, handlers, *, max_workers=1, max_queued=16,
-                 executor_factory=ThreadPoolExecutor):
+                 history_limit=500, executor_factory=ThreadPoolExecutor):
         for name, value, minimum, maximum in (
             ('max_workers', max_workers, 1, 8), ('max_queued', max_queued, 0, 128),
+            ('history_limit', history_limit, 0, 100000),
         ):
             if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
                 raise ValueError(f'{name} must be an integer between {minimum} and {maximum}')
@@ -40,6 +42,7 @@ class TaskService:
         self.handlers = dict(handlers)
         self.max_workers = max_workers
         self.max_queued = max_queued
+        self.history_limit = history_limit
         self._executor_factory = executor_factory
         self._executor = None
         self._accepting = False
@@ -63,6 +66,8 @@ class TaskService:
             try:
                 # 仅在独占执行锁到手后对账，不能中断另一仍存活进程的任务。
                 self.store.interrupt_unfinished('Previous process stopped before task completion')
+                if self.history_limit:
+                    self.store.prune_terminal(self.history_limit)
                 self._executor = self._executor_factory(
                     max_workers=self.max_workers, thread_name_prefix='novel-task',
                 )
@@ -97,6 +102,10 @@ class TaskService:
             self._futures[task_id] = future
         future.add_done_callback(lambda completed: self._completed(task_id, completed))
         return task_id
+
+    def delete(self, task_id):
+        """Remove one finished task record; the store rejects queued or running tasks."""
+        return self.store.delete_terminal(task_id)
 
     def _execute(self, task_id):
         try:

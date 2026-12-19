@@ -119,14 +119,16 @@ class TaskServiceTests(unittest.TestCase):
 
     def test_invalid_limits_and_options_fail_explicitly(self):
         for options in ({'max_workers': 0}, {'max_workers': 9}, {'max_workers': True},
-                        {'max_queued': -1}, {'max_queued': 129}, {'max_queued': 1.5}):
+                        {'max_queued': -1}, {'max_queued': 129}, {'max_queued': 1.5},
+                        {'history_limit': -1}, {'history_limit': 100001}, {'history_limit': False}):
             with self.subTest(options=options), self.assertRaises(ValueError):
                 TaskService(self.store, {}, **options)
         for settings in ({'tasks': []}, {'tasks': {'worker_count': 2}}):
             with self.subTest(settings=settings), self.assertRaises(ValueError):
                 task_options(settings)
-        self.assertEqual(task_options({}), {'max_workers': 1, 'max_queued': 16})
+        self.assertEqual(task_options({}), {'max_workers': 1, 'max_queued': 16, 'history_limit': 500})
         self.assertEqual(task_options({'tasks': {'max_queued': 0}})['max_queued'], 0)
+        self.assertEqual(task_options({'tasks': {'history_limit': 0}})['history_limit'], 0)
 
     def test_unknown_handler_does_not_register_a_task(self):
         service = self.make_service()

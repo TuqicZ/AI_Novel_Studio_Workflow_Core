@@ -1,6 +1,6 @@
 {
   "app_name": "AI Novel Studio Workflow Core",
-  "tasks": {"max_workers": 1, "max_queued": 16},
+  "tasks": {"max_workers": 1, "max_queued": 16, "history_limit": 500},
   "database": "database/studio.db",
   "ollama": {"enabled": true, "base_url": "http://127.0.0.1:11434", "model": "qwen2.5:14b", "timeout_seconds": 120},
   "workflow": {"chunk_size": 4000, "max_summary_chars": 900, "episode_chapters": 3},

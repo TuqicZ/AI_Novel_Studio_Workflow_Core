@@ -87,6 +87,7 @@ python3 -m venv .venv
 | `workflow.episode_chapters` | 每集章節數 |
 | `tasks.max_workers` | 專案內執行緒數，1–8，預設 1；不是 Web 程序數 |
 | `tasks.max_queued` | 額外准入名額，0–128，預設 16 |
+| `tasks.history_limit` | 啟動時保留的已結束任務數量，0–100000，預設 500；0 表示不自動清理 |
 | `video.resolution / fps` | 影片解析度與影格率 |
 | `video.policy` | `degrade`（允許降級）或 `strict`（任一階段降級即失敗） |
 | `video.subtitle` | 是否繪製字幕 |
@@ -135,7 +136,7 @@ python tests/run_offline.py
 
 ## 目前限制與貢獻
 
-Web 任務歷史已持久化至 `database/tasks.db`，可透過 `/api/tasks?limit=20` 或任務 ID 查詢。重新啟動時，遺留的排隊與執行中任務會標記為 `interrupted`，不會自動重放；舊版記憶體任務無法追溯遷移。API 保留原有的 `status=done/error`，另以 `state` 表示完整生命週期。
+Web 任務歷史已持久化至 `database/tasks.db`，可透過 `/api/tasks?limit=20` 或任務 ID 查詢。已結束任務可用 `DELETE /api/task/{id}` 刪除，重新啟動時會依 `tasks.history_limit` 保留最新的終態記錄。重新啟動時，遺留的排隊與執行中任務會標記為 `interrupted`，不會自動重放；舊版記憶體任務無法追溯遷移。API 保留原有的 `status=done/error`，另以 `state` 表示完整生命週期。
 
 每個專案只執行一個 Web 程序，透過有限的執行緒與准入名額控制負載。佇列滿時回傳 429，同分集已有活動任務時回傳 409；第二個程序不能接管相同任務資料庫。設定與恢復細節請見[任務操作指南（簡體中文）](docs/tasks.md)。
 

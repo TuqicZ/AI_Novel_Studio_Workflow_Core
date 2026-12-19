@@ -87,6 +87,7 @@ Ollama を利用しない場合は、実行前に `ollama.enabled` を無効に�
 | `workflow.episode_chapters` | 1 エピソードあたりの章数 |
 | `tasks.max_workers` | プロジェクトの実行スレッド数。1–8、既定値 1 |
 | `tasks.max_queued` | 追加の受付枠。0–128、既定値 16 |
+| `tasks.history_limit` | 起動時に保持する終了済みタスク数。0–100000、既定値 500、0 で自動削除なし |
 | `video.resolution / fps` | 出力解像度とフレームレート |
 | `video.policy` | `degrade`（フォールバック許可）または `strict`（段階が劣化したら失敗） |
 | `video.subtitle` | 字幕の描画 |
@@ -135,7 +136,7 @@ python tests/run_offline.py
 
 ## 現在の制限と貢献
 
-Web タスク履歴は `database/tasks.db` に永続化され、`/api/tasks?limit=20` またはタスク ID で照会できます。起動時に残っている待機中・実行中のタスクは `interrupted` と記録し、自動で再実行しません。旧バージョンのメモリ内履歴は移行できません。API は従来の `status=done/error` を維持し、正式な状態を示す `state` を追加します。
+Web タスク履歴は `database/tasks.db` に永続化され、`/api/tasks?limit=20` またはタスク ID で照会できます。終了済みタスクは `DELETE /api/task/{id}` で削除でき、起動時には `tasks.history_limit` の範囲で最新の終了記録だけを保持します。起動時に残っている待機中・実行中のタスクは `interrupted` と記録し、自動で再実行しません。旧バージョンのメモリ内履歴は移行できません。API は従来の `status=done/error` を維持し、正式な状態を示す `state` を追加します。
 
 プロジェクトごとに Web プロセスを 1 つだけ起動してください。実行スレッドと受付枠には上限があり、満杯なら 429、同一エピソードの活動中タスクとの重複なら 409 を返します。別プロセスが同じタスク DB を引き継いで実行することはできません。詳細は[タスク運用ガイド（簡体字中国語）](docs/tasks.md)を参照してください。
 
