@@ -6,7 +6,7 @@
   "workflow": {"chunk_size": 4000, "max_summary_chars": 900, "episode_chapters": 3},
   "encoding_candidates": ["utf-8-sig", "utf-8", "gb18030", "big5"],
   "director": {"enabled": true, "model": "qwen2.5:14b", "timeout_seconds": 180},
-  "video": {"output_dir": "output", "resolution": "1280x720", "fps": 24, "shot_duration_seconds": 4, "subtitle": true, "style_prompt": "cinematic film still, photorealistic, consistent character design, 35mm, dramatic lighting, detailed face, 8k"},
+  "video": {"output_dir": "output", "resolution": "1280x720", "fps": 24, "shot_duration_seconds": 4, "subtitle": true, "policy": "degrade", "style_prompt": "cinematic film still, photorealistic, consistent character design, 35mm, dramatic lighting, detailed face, 8k"},
   "comfyui": {"enabled": true, "base_url": "http://127.0.0.1:8188", "workflow_t2i": "config/comfyui_t2i.json", "workflow_i2v": "config/comfyui_i2v.json", "timeout_seconds": 600},
   "svd": {"enabled": true, "python_path": "D:\\Devloper\\ComfyUI_windows_portable_amd\\ComfyUI_windows_portable\\python_embeded\\python.exe", "model_path": "models/svd", "fps": 30},
   "sdxl": {"enabled": true, "checkpoint": "", "steps": 30, "cfg_scale": 7.0},
