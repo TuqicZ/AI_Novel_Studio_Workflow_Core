@@ -146,3 +146,23 @@ class TaskStore:
                 raise TaskConflict('Cannot delete an active task; wait for it to finish or stop the service')
             connection.execute('DELETE FROM background_tasks WHERE task_id=?', (task_id,))
         return True
+
+    def prune_terminal(self, keep):
+        """Keep the newest ``keep`` finished records and delete older ones; active tasks stay."""
+        if isinstance(keep, bool) or not isinstance(keep, int) or keep < 0:
+            raise ValueError('Task history limit must be a non-negative integer')
+        if keep == 0:
+            return 0
+        with connect(self.path) as connection:
+            connection.execute('BEGIN IMMEDIATE')
+            rows = connection.execute('''
+                SELECT task_id FROM background_tasks
+                WHERE state NOT IN ('queued', 'running')
+                ORDER BY created_at DESC, task_id DESC
+            ''').fetchall()
+            stale = [row['task_id'] for row in rows[keep:]]
+            if stale:
+                connection.executemany(
+                    'DELETE FROM background_tasks WHERE task_id=?', [(task_id,) for task_id in stale],
+                )
+        return len(stale)
