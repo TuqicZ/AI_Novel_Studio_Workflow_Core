@@ -61,6 +61,7 @@ CLI のみを利用する場合：
 ```powershell
 .\.venv\Scripts\python.exe run_workflow.py --input novels/input/demo_novel.txt --episodes 2
 .\.venv\Scripts\python.exe run_video.py --episode episodes/book_1_EP001.json
+# キャッシュを無視してすべて再生成する場合は --regenerate を追加
 ```
 
 エピソードには実際に出力されたパスを指定してください。`book_1_EP001.json` は例です。テキスト整理の CLI は `--book-name` と `--author` にも対応します。
