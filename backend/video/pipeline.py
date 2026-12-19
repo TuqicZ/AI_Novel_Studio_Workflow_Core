@@ -85,7 +85,7 @@ class VideoPipeline:
         except OSError:
             return False
 
-    def run(self, episode_path, progress=None, *, regenerate=False, run_id=None):
+    def run(self, episode_path, progress=None, *, regenerate=False, run_id=None, voice_overrides=None):
         """Render an episode without destroying earlier artifacts by default.
 
         Each run gets an isolated directory under ``runs/<run_id>``. Concurrent
@@ -105,10 +105,10 @@ class VideoPipeline:
         outdir.mkdir(parents=True, exist_ok=True)
         with EpisodeLock(outdir / '.episode.lock'):
             return self._run_locked(episode, outdir, book_id, ep_no, width, height,
-                                    progress, regenerate, run_id)
+                                    progress, regenerate, run_id, voice_overrides)
 
     def _run_locked(self, episode, outdir, book_id, ep_no, width, height,
-                    progress, regenerate, run_id):
+                    progress, regenerate, run_id, voice_overrides=None):
         self._voice_cast = VoiceCast(self.root, book_id, self.settings)
         self._voice_cast.register_cast(
             episode.get('characters') or episode.get('characters_bible'),
@@ -157,6 +157,10 @@ class VideoPipeline:
                                    str(script.get('directed_by') or type(self.director).__name__))
             self._record('director', 'success', provider=str(script.get('directed_by') or type(self.director).__name__))
         self._voice_cast.register_cast(script.get('characters_bible'), script.get('character_aliases'))
+        if voice_overrides:
+            for speaker, providers in voice_overrides.items():
+                for provider, voice_id in providers.items():
+                    self._voice_cast.set_override(speaker, provider, voice_id)
         shots = [s for sc in script.get('scenes', []) for s in sc.get('shots', [])]
         validate_shots(shots)
         report(6, f'分镜完成，共 {len(shots)} 个镜头')
