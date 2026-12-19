@@ -129,7 +129,9 @@ python3 -m venv .venv
 │  │  ├─ tts.py                # MiniMax / edge-tts 配音
 │  │  ├─ composer.py           # FFmpeg 合成 + 字幕
 │  │  └─ comfyui.py            # ComfyUI REST 客户端（可选）
-│  ├─ web/app.py               # FastAPI + 单页 Web UI
+│  ├─ web/app.py               # FastAPI 应用工厂与生命周期
+│  ├─ web/routes/              # 按功能拆分的 API 路由
+│  └─ web/static/              # 独立维护的页面、样式与脚本
 │  └─ workflow/                # 章节解析 / 规则抽取 / 导入编排
 ├─ config/
 │  ├─ settings.json            # 全局配置
@@ -190,6 +192,7 @@ python3 -m venv .venv
 - [CONTRIBUTING.md](CONTRIBUTING.md)：议题认领、测试要求和多语言文档维护。
 - [docs/tasks.md](docs/tasks.md)：任务状态、队列容量、重启对账及单进程部署。
 - [docs/video.md](docs/video.md)：生成器协议、生成前校验与降级/严格策略。
+- [docs/web.md](docs/web.md)：Web 静态资源、API 路由、生命周期注入与前端错误处理。
 
 ## 测试与支持范围
 
