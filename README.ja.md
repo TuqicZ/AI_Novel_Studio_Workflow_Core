@@ -93,12 +93,13 @@ Ollama を利用しない場合は、実行前に `ollama.enabled` を無効に�
 | `svd.python_path` | GPU 推論用の Python |
 | `svd.model_path` | SVD モデルのディレクトリ。通常は `models/svd` |
 | `sdxl.checkpoint` | SDXL チェックポイントの場所 |
-| `tts.provider` | MiniMax または edge-tts。現在のフォールバック先は edge-tts 固定 |
+| `tts.provider` | 主な音声提供元：`minimax` または `edge` |
+| `tts.fallback` | フォールバック順（カンマ区切りまたは配列）。既定は `edge`、`null` で無効 |
 | `tts.voice_pool / emotion_speed` | 声の候補（書籍単位の割り当てを優先）と感情に応じた速度 |
 | `tts.minimax.api_key / group_id` | MiniMax の認証情報 |
 | `ffmpeg.binary` | FFmpeg の実行ファイル名またはパス |
 
-現在、`tts.fallback` は提供元の切り替えを制御しません。モデルが利用できない場合は代替画像や静止画になることがあり、音声の失敗時は無音になることがあります。映像合成には FFmpeg が必要です。代替処理による出力を、完全なアニメーション生成の成功と混同しないでください。
+`tts.fallback` は提供元のフォールバック順を制御し、設定した順に音声合成を試します。モデルが利用できない場合は代替画像や静止画になることがあり、音声の失敗時は無音になることがあります。映像合成には FFmpeg が必要です。代替処理による出力を、完全なアニメーション生成の成功と混同しないでください。
 
 ## 出力とコード構成
 
