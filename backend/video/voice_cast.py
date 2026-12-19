@@ -151,3 +151,28 @@ class VoiceCast:
         if self.provider not in PROVIDERS or not result.get(self.provider):
             self._warn(f'{name} 缺少 {self.provider} 可用音色，将使用提供方默认音色')
         return result
+
+
+def parse_voice_override(spec):
+    """Parse ``SPEAKER=PROVIDER:VOICE`` into a validated tuple."""
+    if not isinstance(spec, str) or '=' not in spec or ':' not in spec.split('=', 1)[1]:
+        raise VoiceCastError(f'Invalid voice override {spec!r}; expected SPEAKER=PROVIDER:VOICE')
+    speaker, rest = spec.split('=', 1)
+    provider, voice_id = rest.split(':', 1)
+    speaker, provider, voice_id = speaker.strip(), provider.strip(), voice_id.strip()
+    if not speaker:
+        raise VoiceCastError('Voice override requires a speaker name')
+    if provider not in PROVIDERS:
+        raise VoiceCastError(f'Unsupported voice provider in override: {provider!r}')
+    if not voice_id:
+        raise VoiceCastError('Voice override requires a non-empty voice id')
+    return speaker, provider, voice_id
+
+
+def build_voice_overrides(specs):
+    """Collect repeated ``SPEAKER=PROVIDER:VOICE`` specs into a nested mapping."""
+    overrides = {}
+    for spec in specs or ():
+        speaker, provider, voice_id = parse_voice_override(spec)
+        overrides.setdefault(speaker, {})[provider] = voice_id
+    return overrides
