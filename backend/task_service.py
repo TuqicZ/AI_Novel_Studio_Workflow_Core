@@ -6,6 +6,8 @@ import uuid
 
 from filelock import FileLock, Timeout
 
+from database.task_store import TaskConflict
+
 
 class TaskQueueFull(RuntimeError):
     pass
@@ -118,8 +120,28 @@ class TaskService:
             },
         }
 
+    def cancel(self, task_id):
+        """Cancel a queued task before a worker starts it; returns False when missing."""
+        with self._mutex:
+            task = self.store.get(task_id)
+            if task is None:
+                return False
+            if task['state'] != 'queued':
+                raise TaskConflict('Only queued tasks can be cancelled')
+            future = self._futures.get(task_id)
+        try:
+            self.store.transition(task_id, 'interrupted', error='Cancelled before start', message='Cancelled')
+        except ValueError as error:
+            raise TaskConflict('Only queued tasks can be cancelled') from error
+        if future is not None:
+            future.cancel()
+        return True
+
     def _execute(self, task_id):
         try:
+            current = self.store.get(task_id)
+            if current is None or current['state'] != 'queued':
+                return
             task = self.store.transition(task_id, 'running', message='Running')
             result = self.handlers[task['kind']](
                 task['input'], lambda value, message: self.store.progress(task_id, value, message),
@@ -135,7 +157,10 @@ class TaskService:
     def _completed(self, task_id, future):
         try:
             if future.cancelled():
-                self.store.transition(task_id, 'interrupted', error='Service stopped before execution')
+                try:
+                    self.store.transition(task_id, 'interrupted', error='Service stopped before execution')
+                except ValueError:
+                    pass
         finally:
             with self._mutex:
                 self._futures.pop(task_id, None)
