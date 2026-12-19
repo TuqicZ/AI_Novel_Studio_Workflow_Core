@@ -87,6 +87,7 @@ Ollama を利用しない場合は、実行前に `ollama.enabled` を無効に�
 | `tasks.max_workers` | プロジェクトの実行スレッド数。1–8、既定値 1 |
 | `tasks.max_queued` | 追加の受付枠。0–128、既定値 16 |
 | `video.resolution / fps` | 出力解像度とフレームレート |
+| `video.policy` | `degrade`（フォールバック許可）または `strict`（段階が劣化したら失敗） |
 | `video.subtitle` | 字幕の描画 |
 | `svd.python_path` | GPU 推論用の Python |
 | `svd.model_path` | SVD モデルのディレクトリ。通常は `models/svd` |
