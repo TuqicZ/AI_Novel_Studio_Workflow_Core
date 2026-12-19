@@ -93,12 +93,13 @@ Edit `config/settings.json` before running. Keep real credentials out of version
 | `svd.python_path` | Interpreter containing the GPU inference dependencies |
 | `svd.model_path` | SVD model directory; normally `models/svd` |
 | `sdxl.checkpoint` | SDXL checkpoint location |
-| `tts.provider` | MiniMax or edge-tts; the implemented fallback target is currently fixed to edge-tts |
+| `tts.provider` | Primary speech provider: `minimax` or `edge` |
+| `tts.fallback` | Fallback order as a comma-separated string or list; defaults to `edge`, `null` disables fallback |
 | `tts.voice_pool / emotion_speed` | Voice pool (per-book mapping takes priority) and emotion-dependent speed |
 | `tts.minimax.api_key / group_id` | Online MiniMax credentials |
 | `ffmpeg.binary` | FFmpeg executable name or path |
 
-The `tts.fallback` setting does not currently control provider dispatch. An unavailable model may result in placeholder or static imagery. Failed speech may result in no audio. FFmpeg is still required for composition, and a degraded output is not proof of successful full animation generation.
+The `tts.fallback` setting controls the provider fallback chain, so speech can try providers in the configured order. An unavailable model may result in placeholder or static imagery. Failed speech may result in no audio. FFmpeg is still required for composition, and a degraded output is not proof of successful full animation generation.
 
 ## Outputs and Source Layout
 
