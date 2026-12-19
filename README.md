@@ -167,7 +167,8 @@ python3 -m venv .venv
 | `svd.python_path` | ComfyUI 便携版 `python_embeded\python.exe`（torch ROCm） |
 | `svd.model_path` | SVD 模型目录，默认 `models/svd` |
 | `sdxl.checkpoint` | SDXL 单文件权重；留空则用 ComfyUI 默认路径 |
-| `tts.provider` | `minimax` 或 `edge`；当前实现的语音回退目标固定为 edge-tts，`fallback` 尚不控制分派 |
+| `tts.provider` | 首选语音提供方：`minimax` 或 `edge` |
+| `tts.fallback` | 回退顺序，逗号分隔字符串或列表；默认 `edge`，设为 `null` 时只使用主提供方 |
 | `tts.voice_pool` | 音色池；书籍级映射优先，未映射角色按角色名排序分配 |
 | `tts.emotion_speed` | 情绪 → 语速倍率 |
 | `tts.minimax.api_key / group_id` | MiniMax 密钥（云端） |
