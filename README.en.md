@@ -61,6 +61,7 @@ To use the CLI instead:
 ```powershell
 .\.venv\Scripts\python.exe run_workflow.py --input novels/input/demo_novel.txt --episodes 2
 .\.venv\Scripts\python.exe run_video.py --episode episodes/book_1_EP001.json
+# Append --regenerate to ignore cached manifest stages and rebuild everything
 ```
 
 Use the episode path actually returned by indexing; `book_1_EP001.json` is an example. The indexer also accepts `--book-name` and `--author`.
