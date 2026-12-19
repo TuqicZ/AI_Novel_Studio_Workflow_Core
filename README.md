@@ -197,6 +197,7 @@ python3 -m venv .venv
 - [docs/tasks.md](docs/tasks.md)：任务状态、队列容量、重启对账及单进程部署。
 - [docs/video.md](docs/video.md)：生成器协议、生成前校验与降级/严格策略。
 - [docs/web.md](docs/web.md)：Web 静态资源、API 路由、生命周期注入与前端错误处理。
+- [docs/settings.md](docs/settings.md)：配置文件加载、结构校验与错误边界。
 
 ## 测试与支持范围
 
