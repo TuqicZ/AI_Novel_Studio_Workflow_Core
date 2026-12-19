@@ -61,6 +61,7 @@ git switch ft_20260221_devlop_branch
 ```powershell
 .\.venv\Scripts\python.exe run_workflow.py --input novels/input/demo_novel.txt --episodes 2
 .\.venv\Scripts\python.exe run_video.py --episode episodes/book_1_EP001.json
+# 忽略快取、全部重新生成時附加 --regenerate
 ```
 
 請使用建檔實際回傳的分集路徑；`book_1_EP001.json` 只是範例。建檔 CLI 也支援 `--book-name` 和 `--author`。
