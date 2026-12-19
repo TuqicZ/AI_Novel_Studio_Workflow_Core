@@ -21,6 +21,9 @@ A locally orchestrated workflow that turns TXT novels into chapter records, a St
 - Generate SDXL frames and optional SVD clips using a separately configured inference interpreter.
 - Synthesize speech with MiniMax, falling back to the online edge-tts service; assign voices within a single run.
 - Compose video and subtitles with FFmpeg, through CLI scripts or the FastAPI web interface.
+- Validate storyboards before generation and report structured stage outcomes; choose a allow-fallback or strict policy.
+
+See the [video contract guide (Simplified Chinese)](docs/video.md) for generator protocols, validation and degradation details.
 
 Translated documentation does not imply a translated interface or support for every novel language. Validate non-Chinese chapter formats before relying on the parser.
 
