@@ -87,6 +87,7 @@ python3 -m venv .venv
 | `tasks.max_workers` | 專案內執行緒數，1–8，預設 1；不是 Web 程序數 |
 | `tasks.max_queued` | 額外准入名額，0–128，預設 16 |
 | `video.resolution / fps` | 影片解析度與影格率 |
+| `video.policy` | `degrade`（允許降級）或 `strict`（任一階段降級即失敗） |
 | `video.subtitle` | 是否繪製字幕 |
 | `svd.python_path` | 包含 GPU 推論相依套件的 Python |
 | `svd.model_path` | SVD 模型目錄，通常為 `models/svd` |
