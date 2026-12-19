@@ -17,6 +17,10 @@ const videoBar = document.getElementById('video-bar');
 const videoPctNode = document.getElementById('video-pct');
 const videoStatus = document.getElementById('video-status');
 const videoOutput = document.getElementById('video-output');
+const historyRefresh = document.getElementById('history-refresh');
+const historySummary = document.getElementById('history-summary');
+const historyList = document.getElementById('history-list');
+const historyOutput = document.getElementById('history-output');
 
 function clamp(value) {
   return Math.max(0, Math.min(100, Math.round(value)));
@@ -167,4 +171,55 @@ videoButton.addEventListener('click', async () => {
   }
 });
 
+const TERMINAL_STATES = ['succeeded', 'failed', 'interrupted'];
+
+async function taskAction(taskId, method, url) {
+  try {
+    await requestJson(url, {method});
+    historyOutput.textContent = (method === 'DELETE' ? '已删除 ' : '已取消 ') + taskId.slice(0, 8);
+    await loadHistory();
+  } catch (error) {
+    historyOutput.textContent = '操作失败：' + error.message;
+  }
+}
+
+async function loadHistory() {
+  try {
+    const [tasks, summary] = await Promise.all([
+      requestJson('/api/tasks?limit=20'),
+      requestJson('/api/tasks/summary'),
+    ]);
+    historySummary.textContent = '总数 ' + summary.states.total + '，排队 ' + summary.states.queued
+      + '，运行 ' + summary.states.running;
+    historyList.innerHTML = '';
+    tasks.forEach((task) => {
+      const item = document.createElement('li');
+      const label = document.createElement('span');
+      label.textContent = task.task_id.slice(0, 8) + ' · ' + task.kind + ' · ' + task.status
+        + ' · ' + (task.message || '');
+      item.appendChild(label);
+      if (task.state === 'queued') {
+        const cancel = document.createElement('button');
+        cancel.textContent = '取消';
+        cancel.addEventListener('click', () => taskAction(
+          task.task_id, 'POST', '/api/task/' + task.task_id + '/cancel'));
+        item.appendChild(cancel);
+      } else if (TERMINAL_STATES.includes(task.state)) {
+        const remove = document.createElement('button');
+        remove.textContent = '删除';
+        remove.addEventListener('click', () => taskAction(
+          task.task_id, 'DELETE', '/api/task/' + task.task_id));
+        item.appendChild(remove);
+      }
+      historyList.appendChild(item);
+    });
+    historyOutput.textContent = tasks.length ? '共 ' + tasks.length + ' 条任务记录' : '暂无任务记录';
+  } catch (error) {
+    historyOutput.textContent = '加载任务历史失败：' + error.message;
+  }
+}
+
+historyRefresh.addEventListener('click', loadHistory);
+
 loadEpisodes();
+loadHistory();
