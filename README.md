@@ -23,7 +23,7 @@
 - **导演 Agent**：把分集剧本拆成镜头（景别/运镜/英文提示词/说话人/情绪/台词/时长），提供角色提示信息；视觉一致性仍需要检查。
 - **画面生成**：调用 ComfyUI 便携版内置的 `python_embeded`（含 torch ROCm）跑 SDXL 文生图。
 - **图生视频**：SVD（Stable Video Diffusion）将定妆图动态化，再插帧到目标帧率。
-- **多角色配音**：MiniMax（云端、多音色）失败时尝试 edge-tts（联网语音服务）；单次运行内按角色分配音色，按情绪调整语速。
+- **多角色配音**：MiniMax（云端、多音色）失败时尝试 edge-tts（联网语音服务）；按书籍持久化角色音色映射，支持手动覆盖，按情绪调整语速。
 - **自动合成**：FFmpeg 逐镜合成、拼接、烧录字幕，输出成片。
 - **阶段契约**：分镜在生成前校验，各阶段输出结构化状态与降级原因；可切换允许降级或严格失败策略。
 - **两种入口**：Web 界面（FastAPI）与命令行脚本。
@@ -164,7 +164,7 @@ python3 -m venv .venv
 | `svd.model_path` | SVD 模型目录，默认 `models/svd` |
 | `sdxl.checkpoint` | SDXL 单文件权重；留空则用 ComfyUI 默认路径 |
 | `tts.provider` | `minimax` 或 `edge`；当前实现的语音回退目标固定为 edge-tts，`fallback` 尚不控制分派 |
-| `tts.voice_pool` | 音色池，按说话人顺序分配 |
+| `tts.voice_pool` | 音色池；书籍级映射优先，未映射角色按角色名排序分配 |
 | `tts.emotion_speed` | 情绪 → 语速倍率 |
 | `tts.minimax.api_key / group_id` | MiniMax 密钥（云端） |
 | `ffmpeg.binary` | ffmpeg 可执行文件名或绝对路径 |
@@ -207,7 +207,7 @@ CI 配置覆盖 Ubuntu/Windows 与 Python 3.11/3.12；以最新 Actions 结果�
 - Web 任务已持久化，历史可通过 `/api/tasks?limit=20` 或任务 ID 查询。重启时遗留的排队/运行任务会标记为 `interrupted`，不会自动重放；旧版内存任务无法追溯迁移。
 - 每个项目只启动一个 Web 执行进程；执行线程与队列有上限，满载返回 429，同分集活动任务重复提交返回 409。多 Uvicorn worker 共享任务库会被拒绝。
 - Web 同分集保护不覆盖直接运行 CLI。手动重跑仍会删除部分中间目录，尚无镜头断点续跑，操作前需保留所需产物。
-- 角色音色按本次运行的出场顺序分配，尚未持久化跨集映射。
+- 角色音色按书籍持久化到 `config/voices_book_<id>.json`；覆盖无效或缺少当前提供方音色时会在结果 `voice_warnings` 中记录可见降级。
 - Web 界面没有用户认证，请只绑定可信本机地址，不要直接暴露到公网。
 - 不要提交真实 API 密钥、私人小说、模型权重或生成媒体；调用在线提供方前确认数据传输范围。
 - 多语言 README 是使用说明，界面和章节识别并未因此获得多语言能力。章节规则主要针对中文小说，其他语言输入需要验证。
