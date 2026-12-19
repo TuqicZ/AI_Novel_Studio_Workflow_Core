@@ -4,6 +4,7 @@ from pathlib import Path
 from .composer import Composer
 from .contracts import DEGRADE, STRICT, StageFailed, StageOutcome
 from .validation import validate_episode, validate_policy, validate_resolution, validate_shots
+from .voice_cast import VoiceCast
 from .director import DirectorAgent
 from .sdxl import SDXLGenerator
 from .svd import SVDGenerator
@@ -33,7 +34,7 @@ class VideoPipeline:
         self.composer = composer if composer is not None else Composer(self.settings, self.log)
         self.svd = svd if svd is not None else SVDGenerator(self.settings, self.log)
         self.vcfg = self.settings.get('video', {})
-        self._speaker_voices = {}
+        self._voice_cast = None
         self._outcomes = []
 
     def providers(self) -> dict:
@@ -55,15 +56,13 @@ class VideoPipeline:
         return outcome
 
     def _voice_for(self, speaker):
-        """Assign voices in first-seen order within this instance, not across episodes."""
+        """Resolve a persisted book-level voice; direct calls lazily use book 0."""
         speaker = (speaker or '').strip()
         if not speaker:
             return {}
-        if speaker not in self._speaker_voices:
-            pool = self.settings.get('tts', {}).get('voice_pool', [])
-            idx = len(self._speaker_voices) % len(pool) if pool else 0
-            self._speaker_voices[speaker] = pool[idx] if pool else {}
-        return self._speaker_voices[speaker]
+        if self._voice_cast is None:
+            self._voice_cast = VoiceCast(self.root, 0, self.settings)
+        return self._voice_cast.voice_for(speaker)
 
     def _speed_for(self, emotion):
         m = self.settings.get('tts', {}).get('emotion_speed', {})
@@ -88,6 +87,11 @@ class VideoPipeline:
         width, height = validate_resolution(self.vcfg.get('resolution', '1280x720'))
         book_id = episode.get('book_id', 0)
         ep_no = episode.get('episode', 1)
+        self._voice_cast = VoiceCast(self.root, book_id, self.settings)
+        self._voice_cast.register_cast(
+            episode.get('characters') or episode.get('characters_bible'),
+            episode.get('character_aliases'),
+        )
         outdir = self.root / self.vcfg.get('output_dir', 'output') / f'book_{book_id}' / f'EP{ep_no:03d}'
         for sub in ('frames', 'audio', 'work', 'clips'):
             d = outdir / sub
@@ -102,6 +106,7 @@ class VideoPipeline:
         # 1. 导演 Agent
         report(2, '导演 Agent 正在生成分镜脚本…')
         script = self.director.direct_episode(episode)
+        self._voice_cast.register_cast(script.get('characters_bible'), script.get('character_aliases'))
         shots = [s for sc in script.get('scenes', []) for s in sc.get('shots', [])]
         validate_shots(shots)
         self._record('director', 'success', provider=str(script.get('directed_by') or type(self.director).__name__))
@@ -189,6 +194,8 @@ class VideoPipeline:
                                                provider=type(self.composer).__name__, reason=str(e)))
             raise
         self._record('compose', 'success', provider=type(self.composer).__name__, artifact=video_path)
+        for warning in self._voice_cast.warnings:
+            self.log.warning('音色分配: %s', warning)
         report(100, '全部完成')
         return {
             'book_id': book_id,
@@ -205,4 +212,5 @@ class VideoPipeline:
             'providers': self.providers(),
             'stages': [outcome.as_dict() for outcome in self._outcomes],
             'degraded': any(outcome.status == 'degraded' for outcome in self._outcomes),
+            'voice_warnings': list(self._voice_cast.warnings),
         }

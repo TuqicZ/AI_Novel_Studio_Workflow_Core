@@ -19,7 +19,7 @@ A locally orchestrated workflow that turns TXT novels into chapter records, a St
 - Export a Story Bible and episode JSON for inspection and reuse. Consistency still requires editorial review.
 - Produce shot descriptions, prompts, dialogue, speakers, emotions and durations through a director stage.
 - Generate SDXL frames and optional SVD clips using a separately configured inference interpreter.
-- Synthesize speech with MiniMax, falling back to the online edge-tts service; assign voices within a single run.
+- Synthesize speech with MiniMax, falling back to the online edge-tts service; persist a per-book voice mapping that supports manual overrides.
 - Compose video and subtitles with FFmpeg, through CLI scripts or the FastAPI web interface.
 - Validate storyboards before generation and report structured stage outcomes; choose a allow-fallback or strict policy.
 
@@ -92,7 +92,7 @@ Edit `config/settings.json` before running. Keep real credentials out of version
 | `svd.model_path` | SVD model directory; normally `models/svd` |
 | `sdxl.checkpoint` | SDXL checkpoint location |
 | `tts.provider` | MiniMax or edge-tts; the implemented fallback target is currently fixed to edge-tts |
-| `tts.voice_pool / emotion_speed` | Voice choices and emotion-dependent speed |
+| `tts.voice_pool / emotion_speed` | Voice pool (per-book mapping takes priority) and emotion-dependent speed |
 | `tts.minimax.api_key / group_id` | Online MiniMax credentials |
 | `ffmpeg.binary` | FFmpeg executable name or path |
 
@@ -136,6 +136,6 @@ Web task history is persisted in `database/tasks.db` and can be queried through 
 
 Run one web process per project, with bounded execution threads and admission capacity. A full queue returns 429; a duplicate active episode returns 409. A second process cannot take over the same task database. See the [task operations guide (Simplified Chinese)](docs/tasks.md) for configuration and recovery details.
 
-Episode protection applies to this web executor, not direct CLI invocations. Manually re-running an episode still clears intermediate directories; media checkpoint resume is not implemented. Voice assignments are not persisted across episodes. The web interface has no user authentication: bind it to a trusted local address, not the public internet. Uploaded inputs have no automatic retention policy and must be managed locally.
+Episode protection applies to this web executor, not direct CLI invocations. Manually re-running an episode still clears intermediate directories; media checkpoint resume is not implemented. Voice assignments are persisted per book in `config/voices_book_<id>.json`; invalid overrides or missing provider voices degrade visibly through `voice_warnings`. The web interface has no user authentication: bind it to a trusted local address, not the public internet. Uploaded inputs have no automatic retention policy and must be managed locally.
 
 Read the [contribution guide](CONTRIBUTING.md), discuss scope in an existing Issue, and attach reproducible validation results. Do not upload private novel text, credentials, model weights or generated media. Respect the rights and licenses of source texts and models; publication of a repository is not a substitute for an explicit project license.

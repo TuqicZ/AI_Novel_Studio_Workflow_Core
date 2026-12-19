@@ -19,7 +19,7 @@
 - 輸出 Story Bible 與分集 JSON，供人工檢查及重複利用；不保證生成內容自動維持一致。
 - 由導演階段產生鏡頭、提示詞、說話者、情緒、台詞與時長。
 - 透過另外設定的推論 Python 產生 SDXL 圖片及 SVD 影片片段。
-- 使用 MiniMax 配音，失敗時嘗試線上 edge-tts 服務；音色在單次執行內依角色分配。
+- 使用 MiniMax 配音，失敗時嘗試線上 edge-tts 服務；依書籍持久化角色音色對應，並支援手動覆寫。
 - 以 FFmpeg 合成影片與字幕，提供 CLI 與 FastAPI Web 介面。
 - 生成前驗證鏡頭腳本，並以結構化欄位回報各階段狀態與降級原因；可切換允許降級或嚴格失敗策略。
 
@@ -92,7 +92,7 @@ python3 -m venv .venv
 | `svd.model_path` | SVD 模型目錄，通常為 `models/svd` |
 | `sdxl.checkpoint` | SDXL 權重位置 |
 | `tts.provider` | MiniMax 或 edge-tts；目前實作的回退目標固定為 edge-tts |
-| `tts.voice_pool / emotion_speed` | 音色候選與情緒語速 |
+| `tts.voice_pool / emotion_speed` | 音色候選（書籍層級對應優先）與情緒語速 |
 | `tts.minimax.api_key / group_id` | MiniMax 線上服務憑證 |
 | `ffmpeg.binary` | FFmpeg 執行檔名稱或路徑 |
 
@@ -136,6 +136,6 @@ Web 任務歷史已持久化至 `database/tasks.db`，可透過 `/api/tasks?limi
 
 每個專案只執行一個 Web 程序，透過有限的執行緒與准入名額控制負載。佇列滿時回傳 429，同分集已有活動任務時回傳 409；第二個程序不能接管相同任務資料庫。設定與恢復細節請見[任務操作指南（簡體中文）](docs/tasks.md)。
 
-同分集保護只涵蓋此 Web 執行器，不包含直接使用 CLI。手動重跑仍會清除部分中間目錄，尚無影片斷點續跑；音色對應也尚未跨集持久化。上傳輸入沒有自動保留期限，需自行管理。Web 介面沒有使用者認證，請只綁定可信的本機位址，不要直接暴露至網際網路。
+同分集保護只涵蓋此 Web 執行器，不包含直接使用 CLI。手動重跑仍會清除部分中間目錄，尚無影片斷點續跑；音色對應依書籍持久化於 `config/voices_book_<id>.json`，無效覆寫或提供方缺少音色會透過 `voice_warnings` 顯示降級。上傳輸入沒有自動保留期限，需自行管理。Web 介面沒有使用者認證，請只綁定可信的本機位址，不要直接暴露至網際網路。
 
 請先閱讀[貢獻指南](CONTRIBUTING.md)，在現有 Issue 討論範圍，並提供可重現的驗證結果。不要上傳私人小說、憑證、模型權重或生成媒體。請尊重原作與模型的權利及授權；公開儲存庫本身不等於已提供明確的專案授權條款。
