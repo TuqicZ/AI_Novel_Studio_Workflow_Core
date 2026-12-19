@@ -6,6 +6,35 @@ try:
 except ImportError:
     requests = None
 
+PROVIDERS = ('minimax', 'edge')
+
+
+class TTSError(ValueError):
+    """Raised when the configured speech provider chain is invalid."""
+
+
+def resolve_provider_chain(config) -> list:
+    """Resolve the primary provider and fallback order from provider/fallback config."""
+    primary = str(config.get('provider') or 'minimax').strip()
+    fallback = config.get('fallback', 'edge')
+    if fallback is None:
+        extra = []
+    elif isinstance(fallback, str):
+        extra = [item.strip() for item in fallback.split(',') if item.strip()]
+    elif isinstance(fallback, (list, tuple)):
+        extra = [str(item).strip() for item in fallback if str(item).strip()]
+    else:
+        raise TTSError('tts.fallback must be a provider name or a list of provider names')
+    chain = []
+    for name in [primary, *extra]:
+        if name not in PROVIDERS:
+            raise TTSError(f'不支持的语音提供方: {name!r}')
+        if name not in chain:
+            chain.append(name)
+    if not chain:
+        raise TTSError('至少需要配置一个语音提供方')
+    return chain
+
 
 class TTS:
     """多 provider 语音合成。
@@ -17,36 +46,48 @@ class TTS:
 
     def __init__(self, settings, logger=None):
         self.cfg = settings.get('tts', {})
+        self.providers = resolve_provider_chain(self.cfg)
+        self.last_provider = None
         self.log = logger or logging.getLogger('tts')
 
+    def _provider_ready(self, name: str) -> bool:
+        if name == 'minimax':
+            mm = self.cfg.get('minimax', {})
+            return bool(mm.get('enabled', True) and mm.get('api_key'))
+        return bool(self.cfg.get('edge', {}).get('enabled', True))
+
     def synthesize(self, text: str, out_path: Path, voice: dict = None, speed: float = 1.0):
-        """合成语音。
+        """按 ``tts.provider`` 与 ``tts.fallback`` 解析出的顺序依次尝试语音提供方。
 
         voice: {'edge': 'zh-CN-...', 'minimax': 'male-qn-...'}，为 None 时用默认音色
         speed: 语速倍率（emotion 映射而来），1.0 为正常
 
-        当前仅用 provider 选择是否先尝试 MiniMax，fallback 配置尚未参与分派。
-        MiniMax 缺少凭据、被禁用或调用失败都会继续尝试 edge-tts。
-        两者均不可用时返回 None，而不是把不存在的音频路径交给合成器。
+        ``fallback`` 可为逗号分隔字符串或列表，省略时默认为 ``edge``；设为 null
+        表示只使用主提供方。被禁用或缺少凭据的提供方会被跳过，全部失败时返回
+        None，而不是把不存在的音频路径交给合成器。
         """
         text = (text or '').strip()
         out_path = Path(out_path)
         if not text:
             return None
         voice = voice or {}
-        provider = self.cfg.get('provider', 'minimax')
-        mm = self.cfg.get('minimax', {})
-        if provider == 'minimax' and mm.get('enabled', True) and mm.get('api_key'):
+        self.last_provider = None
+        for name in self.providers:
+            if not self._provider_ready(name):
+                self.log.info('%s TTS 未启用或缺少凭据，跳过', name)
+                continue
             try:
-                self._minimax(text, out_path, voice, speed)
-                return out_path
+                if name == 'minimax':
+                    self._minimax(text, out_path, voice, speed)
+                else:
+                    self._edge(text, out_path, voice, speed)
             except Exception as e:
-                self.log.warning('MiniMax TTS 失败，尝试回退 edge-tts: %s', e)
-        try:
-            return self._edge(text, out_path, voice, speed)
-        except Exception as e:
-            self.log.warning('edge-tts 也失败，该镜头跳过配音: %s', e)
-            return None
+                self.log.warning('%s TTS 失败，尝试下一个提供方: %s', name, e)
+                continue
+            self.last_provider = name
+            return out_path
+        self.log.warning('所有语音提供方均不可用，该镜头跳过配音')
+        return None
 
     # ---------- MiniMax T2A V2（云端） ----------
     def _minimax(self, text: str, out_path: Path, voice: dict, speed: float):
