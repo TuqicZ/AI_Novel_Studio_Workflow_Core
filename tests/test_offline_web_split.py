@@ -46,7 +46,8 @@ class WebSplitTests(unittest.TestCase):
             self.assertEqual(page.status_code, 200)
             self.assertIn('/static/styles.css', page.text)
             self.assertIn('/static/app.js', page.text)
-            for control in ('import-form', 'episode-select', 'video-button', 'import-output', 'video-output'):
+            for control in ('import-form', 'episode-select', 'video-button', 'import-output', 'video-output',
+                            'history-refresh', 'history-summary', 'history-list', 'history-output'):
                 self.assertIn(control, page.text)
             styles = client.get('/static/styles.css')
             self.assertEqual(styles.status_code, 200)
@@ -109,6 +110,10 @@ class WebSplitTests(unittest.TestCase):
         self.assertIn('failVideo', script)
         self.assertIn('无法获取任务进度', script)
         self.assertIn('加载分集列表失败', script)
+        self.assertIn('/api/tasks/summary', script)
+        self.assertIn('/cancel', script)
+        self.assertIn('加载任务历史失败', script)
+        self.assertIn('操作失败', script)
 
 
 if __name__ == '__main__':
