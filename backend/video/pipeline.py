@@ -260,8 +260,9 @@ class VideoPipeline:
                     else:
                         if audio and self._artifact_ok(audio):
                             audio_map[i] = audio
-                            manifest.record_stage(i, 'audio', audio_fp, audio, type(self.tts).__name__)
-                            self._record('speech', 'success', provider=type(self.tts).__name__, shot=i,
+                            speech_provider = getattr(self.tts, 'last_provider', None) or type(self.tts).__name__
+                            manifest.record_stage(i, 'audio', audio_fp, audio, speech_provider)
+                            self._record('speech', 'success', provider=speech_provider, shot=i,
                                          artifact=audio)
                         else:
                             self.log.warning('第 %s 镜头未生成配音', i)
