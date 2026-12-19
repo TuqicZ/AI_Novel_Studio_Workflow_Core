@@ -19,7 +19,7 @@ A locally orchestrated workflow that turns TXT novels into chapter records, a St
 - Export a Story Bible and episode JSON for inspection and reuse. Episode JSON carries `schema_version`; legacy files are normalized on read and newer versions are rejected. Consistency still requires editorial review.
 - Produce shot descriptions, prompts, dialogue, speakers, emotions and durations through a director stage.
 - Generate SDXL frames and optional SVD clips using a separately configured inference interpreter.
-- Synthesize speech with MiniMax, falling back to the online edge-tts service; persist a per-book voice mapping that supports manual overrides.
+- Synthesize speech with MiniMax, falling back to the online edge-tts service; persist a per-book voice mapping that supports manual overrides and the CLI `--voice-override SPEAKER=PROVIDER:VOICE` flag.
 - Compose video and subtitles with FFmpeg, through CLI scripts or the FastAPI web interface.
 - Validate storyboards before generation and report structured stage outcomes; choose a allow-fallback or strict policy.
 
