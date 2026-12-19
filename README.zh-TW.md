@@ -93,12 +93,13 @@ python3 -m venv .venv
 | `svd.python_path` | 包含 GPU 推論相依套件的 Python |
 | `svd.model_path` | SVD 模型目錄，通常為 `models/svd` |
 | `sdxl.checkpoint` | SDXL 權重位置 |
-| `tts.provider` | MiniMax 或 edge-tts；目前實作的回退目標固定為 edge-tts |
+| `tts.provider` | 主要語音提供者：`minimax` 或 `edge` |
+| `tts.fallback` | 回退順序（逗號分隔字串或陣列）；預設 `edge`，設為 `null` 時停用 |
 | `tts.voice_pool / emotion_speed` | 音色候選（書籍層級對應優先）與情緒語速 |
 | `tts.minimax.api_key / group_id` | MiniMax 線上服務憑證 |
 | `ffmpeg.binary` | FFmpeg 執行檔名稱或路徑 |
 
-目前 `tts.fallback` 不會控制提供者的分派。模型無法使用時可能輸出佔位圖片或靜態畫面；語音失敗可能導致沒有音訊。影片合成仍需要 FFmpeg，降級輸出不代表完整動畫製作成功。
+`tts.fallback` 會控制提供者的回退順序，依設定順序嘗試語音合成。模型無法使用時可能輸出佔位圖片或靜態畫面；語音失敗可能導致沒有音訊。影片合成仍需要 FFmpeg，降級輸出不代表完整動畫製作成功。
 
 ## 產物與程式碼結構
 
