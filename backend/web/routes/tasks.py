@@ -28,6 +28,17 @@ def task_history(request: Request, limit: int = Query(20, ge=1, le=100)):
     return [public_task(task) for task in request.app.state.task_store.recent(limit)]
 
 
+@router.post('/api/task/{task_id}/cancel')
+def cancel_task(task_id: str, request: Request):
+    try:
+        cancelled = request.app.state.task_service.cancel(task_id)
+    except TaskConflict as error:
+        return JSONResponse(status_code=409, content={'error': str(error)})
+    if not cancelled:
+        return JSONResponse(status_code=404, content={'error': 'task not found'})
+    return {'cancelled': True, 'task_id': task_id}
+
+
 @router.delete('/api/task/{task_id}')
 def delete_task(task_id: str, request: Request):
     try:
