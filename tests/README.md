@@ -60,6 +60,7 @@ Windows 事件循环可能通过本机 TCP 创建 `socketpair` 作为线程唤�
 | `test_offline_task_cancel.py` | 排队任务取消、容量释放、拒绝取消运行中/已结束任务与取消 API |
 | `test_offline_episode_schema.py` | 分集 `schema_version` 规范化、旧文件兼容、未来版本拒绝与无版本分集渲染 |
 | `test_offline_voice_override.py` | 音色覆盖参数解析、CLI 透传、覆盖生效与缓存失效 |
+| `test_offline_ingest.py` | 章节编号去重、章节/人物持久化、合并计数、Bible 载荷与表名白名单 |
 | `test_offline_web.py` | 应用工厂、持久历史、重启状态、429/409、上传隔离与真实建档事务兼容 |
 | `test_offline_task_store.py` | SQLite 任务迁移、进度、终态保护、并发资源预留和历史重开 |
 | `test_offline_task_service.py` | 有界准入、真实执行线程上限、并发提交、所有权锁和停止时排队/运行任务处理 |
