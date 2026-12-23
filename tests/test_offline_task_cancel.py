@@ -64,6 +64,40 @@ class TaskCancelTests(unittest.TestCase):
             self.service.cancel(task_id)
         self.assertFalse(self.service.cancel('missing'))
 
+    def test_execution_skips_task_cancelled_after_state_read(self):
+        task_id = self.service.submit('import', {'path': 'x'})
+        original_get = self.store.get
+        stale_snapshot = original_get(task_id)
+
+        def stale_get(identifier):
+            if identifier == task_id:
+                return stale_snapshot
+            return original_get(identifier)
+
+        self.assertTrue(self.service.cancel(task_id))
+        with patch.object(self.store, 'get', side_effect=stale_get):
+            self.service._execute(task_id)
+        self.assertEqual(self.executed, [])
+        self.assertEqual(self.store.get(task_id)['state'], 'interrupted')
+
+    def test_handler_failure_after_task_became_terminal_is_not_fatal(self):
+        task_id = self.service.submit('import', {'path': 'x'})
+        original_transition = self.store.transition
+
+        def failing_transition(identifier, state, **options):
+            if state == 'failed':
+                raise ValueError('already terminal')
+            return original_transition(identifier, state, **options)
+
+        with patch.object(self.service, 'handlers',
+                          {'import': lambda inputs, progress: 1 / 0, }), \
+                patch.object(self.store, 'transition', side_effect=failing_transition):
+            with self.assertLogs('tasks', level='INFO') as logs:
+                self.service._execute(task_id)
+        self.assertTrue(any('already terminal' in line or 'not recorded' in line
+                            for line in logs.output))
+        self.assertEqual(self.store.get(task_id)['state'], 'running')
+
 
 class TaskCancelApiTests(unittest.TestCase):
     def setUp(self):
