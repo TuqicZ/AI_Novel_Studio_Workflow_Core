@@ -142,14 +142,21 @@ class TaskService:
             current = self.store.get(task_id)
             if current is None or current['state'] != 'queued':
                 return
-            task = self.store.transition(task_id, 'running', message='Running')
+            try:
+                task = self.store.transition(task_id, 'running', message='Running')
+            except ValueError:
+                # 取消可能发生在读取状态与迁移之间；已终态的任务不应再次执行。
+                return
             result = self.handlers[task['kind']](
                 task['input'], lambda value, message: self.store.progress(task_id, value, message),
             )
             self.store.transition(task_id, 'succeeded', result=result, message='Completed')
         except Exception as error:
             self.log.warning('Task %s failed (%s)', task_id, type(error).__name__)
-            self.store.transition(task_id, 'failed', error=error, message='Failed')
+            try:
+                self.store.transition(task_id, 'failed', error=error, message='Failed')
+            except ValueError:
+                self.log.info('Task %s is already terminal; failure was not recorded', task_id)
         except BaseException as error:
             self.store.transition(task_id, 'interrupted', error=type(error).__name__, message='Interrupted')
             raise
