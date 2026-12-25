@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="232" viewBox="0 0 980 232" role="img" aria-labelledby="title description">
+  <title id="title">AI Novel Studio Workflow Core logo</title>
+  <desc id="description">An original open-book mark with a coral play symbol and a teal story line, beside the AI Novel Studio wordmark.</desc>
+  <rect x="8" y="12" width="208" height="208" rx="34" fill="#17252e"/>
+  <path d="M38 71c31-12 56-7 74 8 18-15 43-20 74-8v91c-30-9-53-5-74 13-21-18-44-22-74-13z" fill="#f6f8f4"/>
+  <path d="M112 80v95" fill="none" stroke="#67c8b3" stroke-width="7" stroke-linecap="round"/>
+  <path d="M51 91c19-5 36-3 49 4M51 107c17-4 31-3 44 2M51 123c16-3 30-2 43 2" fill="none" stroke="#71818a" stroke-width="5" stroke-linecap="round"/>
+  <path d="m132 99 32 20-32 20z" fill="#ef765e"/>
+  <path d="M131 156h39" fill="none" stroke="#67c8b3" stroke-width="5" stroke-linecap="round"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#17252e">
+    <text x="258" y="105" font-size="50" font-weight="700">AI NOVEL STUDIO</text>
+    <path d="M260 128h83" stroke="#ef765e" stroke-width="5" stroke-linecap="round"/>
+    <text x="260" y="170" font-size="25" font-weight="600" fill="#52636b">WORKFLOW CORE</text>
+    <text x="260" y="202" font-size="16" fill="#71818a">NOVEL  /  STORY  /  SCREEN</text>
+  </g>
+</svg>
