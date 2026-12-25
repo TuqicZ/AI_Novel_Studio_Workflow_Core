@@ -1,16 +1,28 @@
-# AI Novel Studio · Workflow Core
+<h1 align="center"><img src="docs/assets/brand-lockup.svg" alt="AI Novel Studio Workflow Core" width="620"></h1>
 
-[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md)
+<p align="center"><strong>小説を、確認しながら制作できる映像ストーリーへ。</strong><br>TXT → Story Bible → ショット構成 → 画像 / 動画 → 音声 → 編集</p>
 
-[![Offline regression tests](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml/badge.svg?branch=ft_20260221_devlop_branch)](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml)
+<p align="center"><a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-TW.md">繁體中文</a></p>
+
+<p align="center"><a href="https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/stargazers"><img src="https://img.shields.io/github/stars/TuqicZ/AI_Novel_Studio_Workflow_Core?style=social" alt="GitHub stars"></a> <a href="https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml"><img src="https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml/badge.svg?branch=main" alt="Offline regression tests"></a></p>
+
+<p align="center"><a href="#クイックスタート">クイックスタート</a> · <a href="#デモ素材">デモ素材</a> · <a href="使用手册.md">セットアップ手順</a> · <a href="tests/README.md">テスト</a> · <a href="CONTRIBUTING.md">コントリビュート</a></p>
 
 TXT 形式の小説から、章データ、Story Bible、エピソード脚本、ショットリストを作成し、必要なメディア環境があれば音声付き MP4 まで生成する、ローカルで実行するワークフローです。テキストの整理には GPU は不要です。既存の映像生成設定は主に Windows と AMD/ROCm を想定していますが、実際の動作は GPU、ドライバー、推論環境に依存します。
 
 ![小説の整理、演出、メディア生成の流れ](docs/assets/workflow.svg)
 
+## デモ素材
+
+以下はテキストから画像、画像から動画、音声と編集、全工程の動画を掲載するための空き枠です。**実際の生成結果を装った画像は掲載していません。** 対象環境で実行・録画できた後に差し替えてください。
+
+![実際の画像・動画・音声および全工程デモの予約枠](docs/assets/demo-slots.svg)
+
+公開時はプロンプト、モデル/提供元、解像度、GPU、処理時間を併記してください。小説の抜粋やオンライン TTS を含める場合は、権利とデータ送信先を事前に確認してください。
+
 > **ローカルで処理を管理することと、全工程がオフラインで動くことは異なります。** MiniMax と edge-tts はどちらもネットワーク接続が必要です。モデルの初回ダウンロードも同様です。オフラインでテキストを整理する場合は、実行前に `config/settings.json` の `ollama.enabled=false` を設定してください。オフライン回帰テストは実モデルではなく、テスト用の代替実装を使用します。
 
-[インストール手順（簡体字中国語）](使用手册.md) · [テストガイド（簡体字中国語）](tests/README.md) · [貢献ガイド（簡体字中国語）](CONTRIBUTING.md) · [Discussions](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/discussions) · [リファクタリング計画](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/discussions/8)
+詳細なセットアップとテスト手順は現在、簡体字中国語のガイドを参照してください。
 
 ## 主な機能
 
