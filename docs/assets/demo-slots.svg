@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title description">
+  <title id="title">Reserved project demo media slots</title>
+  <desc id="description">Three empty panels reserved for genuine text-to-image, image-to-video and voice-plus-edit captures, followed by a wide slot for a real end-to-end workflow video. No generated result is shown.</desc>
+  <rect width="1200" height="540" rx="8" fill="#f4f7f5"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#52636b">
+    <g transform="translate(28 26)">
+      <rect width="365" height="310" rx="6" fill="#ffffff" stroke="#cbd6d2"/>
+      <text x="22" y="35" font-size="15" font-weight="700" fill="#17252e">01 / TEXT-TO-IMAGE</text>
+      <rect x="20" y="54" width="325" height="194" rx="4" fill="#f7faf8" stroke="#aabbb5" stroke-dasharray="8 7"/>
+      <path d="M45 80h28M45 80v28m275-28h-28m28 0v28M45 221h28m-28 0v-28m275 28h-28m28 0v-28" fill="none" stroke="#9aaba5" stroke-width="3" stroke-linecap="round"/>
+      <text x="182" y="149" text-anchor="middle" font-size="14">REAL CAPTURE SLOT</text>
+      <text x="182" y="174" text-anchor="middle" font-size="12" fill="#85958f">Add after a verified local run</text>
+      <text x="22" y="280" font-size="12" fill="#71818a">Prompt + model + output size</text>
+      <text x="22" y="300" font-size="12" fill="#71818a">Record settings with the actual image</text>
+    </g>
+    <g transform="translate(417 26)">
+      <rect width="365" height="310" rx="6" fill="#ffffff" stroke="#cbd6d2"/>
+      <text x="22" y="35" font-size="15" font-weight="700" fill="#17252e">02 / IMAGE-TO-VIDEO</text>
+      <rect x="20" y="54" width="325" height="194" rx="4" fill="#f7faf8" stroke="#aabbb5" stroke-dasharray="8 7"/>
+      <path d="M45 80h28M45 80v28m275-28h-28m28 0v28M45 221h28m-28 0v-28m275 28h-28m28 0v-28" fill="none" stroke="#9aaba5" stroke-width="3" stroke-linecap="round"/>
+      <text x="182" y="149" text-anchor="middle" font-size="14">REAL CLIP SLOT</text>
+      <text x="182" y="174" text-anchor="middle" font-size="12" fill="#85958f">Add a short clip or frame strip</text>
+      <text x="22" y="280" font-size="12" fill="#71818a">Source image + motion settings</text>
+      <text x="22" y="300" font-size="12" fill="#71818a">Note runtime and hardware</text>
+    </g>
+    <g transform="translate(806 26)">
+      <rect width="365" height="310" rx="6" fill="#ffffff" stroke="#cbd6d2"/>
+      <text x="22" y="35" font-size="15" font-weight="700" fill="#17252e">03 / VOICE + EDIT</text>
+      <rect x="20" y="54" width="325" height="194" rx="4" fill="#f7faf8" stroke="#aabbb5" stroke-dasharray="8 7"/>
+      <path d="M45 80h28M45 80v28m275-28h-28m28 0v28M45 221h28m-28 0v-28m275 28h-28m28 0v-28" fill="none" stroke="#9aaba5" stroke-width="3" stroke-linecap="round"/>
+      <text x="182" y="149" text-anchor="middle" font-size="14">REAL RESULT SLOT</text>
+      <text x="182" y="174" text-anchor="middle" font-size="12" fill="#85958f">Audio excerpt + subtitle frame</text>
+      <text x="22" y="280" font-size="12" fill="#71818a">Mark the speech provider used</text>
+      <text x="22" y="300" font-size="12" fill="#71818a">Confirm data-sharing before upload</text>
+    </g>
+    <g transform="translate(28 365)">
+      <rect width="1144" height="145" rx="6" fill="#17252e"/>
+      <rect x="22" y="21" width="218" height="103" rx="4" fill="#263a43" stroke="#688078" stroke-dasharray="7 6"/>
+      <path d="m114 54 34 19-34 19z" fill="#ef765e"/>
+      <text x="276" y="60" font-size="16" font-weight="700" fill="#f6f8f4">END-TO-END WORKFLOW VIDEO SLOT</text>
+      <text x="276" y="90" font-size="13" fill="#c6d2cd">Replace this panel with a real, permission-cleared project run.</text>
+      <text x="276" y="114" font-size="12" fill="#9eb1a8">Show text input → storyboard → image → motion → speech → final edit</text>
+    </g>
+  </g>
+</svg>
