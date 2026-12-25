@@ -1,16 +1,28 @@
-# AI Novel Studio · Workflow Core
+<h1 align="center"><img src="docs/assets/brand-lockup.svg" alt="AI Novel Studio Workflow Core" width="620"></h1>
 
-[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md)
+<p align="center"><strong>Turn a novel into a reviewable audiovisual story.</strong><br>TXT → Story Bible → Storyboard → Image / Video → Voice → Final edit</p>
 
-[![Offline regression tests](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml/badge.svg?branch=ft_20260221_devlop_branch)](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml)
+<p align="center"><a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-TW.md">繁體中文</a></p>
+
+<p align="center"><a href="https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/stargazers"><img src="https://img.shields.io/github/stars/TuqicZ/AI_Novel_Studio_Workflow_Core?style=social" alt="GitHub stars"></a> <a href="https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml"><img src="https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml/badge.svg?branch=main" alt="Offline regression tests"></a></p>
+
+<p align="center"><a href="#quick-start">Quick start</a> · <a href="#demo-media">Demo media</a> · <a href="使用手册.md">Setup manual</a> · <a href="tests/README.md">Testing</a> · <a href="CONTRIBUTING.md">Contributing</a></p>
 
 A locally orchestrated workflow that turns TXT novels into chapter records, a Story Bible, episode scripts, shot lists and, with the required media tools, narrated MP4 videos. Text indexing does not require a GPU. Existing media configurations primarily target Windows and AMD/ROCm; actual compatibility depends on your hardware and inference environment.
 
 ![Novel indexing, direction and media production workflow](docs/assets/workflow.svg)
 
+## Demo Media
+
+The panels below reserve space for text-to-image, image-to-video, voice/editing and an end-to-end walkthrough. **No synthetic results are shown here.** Replace the slots only after recording a real run on the target setup.
+
+![Reserved slots for genuine image, video, voice and end-to-end project captures](docs/assets/demo-slots.svg)
+
+When publishing a demo, record the prompt, model/provider, resolution, GPU and runtime. Confirm text rights and provider data handling before sharing novel excerpts or online TTS output.
+
 > **Local orchestration is not the same as fully offline operation.** MiniMax and edge-tts both require network access. Initial model downloads also require network access. For offline text indexing, set `ollama.enabled=false` in `config/settings.json` before running. Offline regression tests use fake providers, not real model inference.
 
-[Installation manual (Simplified Chinese)](使用手册.md) · [Testing guide (Simplified Chinese)](tests/README.md) · [Contributing](CONTRIBUTING.md) · [Discussions](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/discussions) · [Refactoring roadmap](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/discussions/8)
+Detailed setup and testing guides are currently in Simplified Chinese; see the linked manuals for full configuration and troubleshooting.
 
 ## Capabilities
 
