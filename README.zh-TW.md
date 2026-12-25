@@ -1,16 +1,28 @@
-# AI Novel Studio · Workflow Core
+<h1 align="center"><img src="docs/assets/brand-lockup.svg" alt="AI Novel Studio Workflow Core" width="620"></h1>
 
-[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md)
+<p align="center"><strong>將小說變成可檢視、可接續製作的影音故事。</strong><br>TXT → Story Bible → 分鏡 → 圖像 / 影片 → 配音 → 剪輯</p>
 
-[![Offline regression tests](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml/badge.svg?branch=ft_20260221_devlop_branch)](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml)
+<p align="center"><a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-TW.md">繁體中文</a></p>
+
+<p align="center"><a href="https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/stargazers"><img src="https://img.shields.io/github/stars/TuqicZ/AI_Novel_Studio_Workflow_Core?style=social" alt="GitHub stars"></a> <a href="https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml"><img src="https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml/badge.svg?branch=main" alt="Offline regression tests"></a></p>
+
+<p align="center"><a href="#快速開始">快速開始</a> · <a href="#演示素材">演示素材</a> · <a href="使用手册.md">安裝手冊</a> · <a href="tests/README.md">測試指南</a> · <a href="CONTRIBUTING.md">參與貢獻</a></p>
 
 一套在本機協調執行的工作流程，將 TXT 小說整理為章節資料、Story Bible、分集劇本與分鏡，並在具備必要媒體工具時產生配音 MP4。文字建檔不需要 GPU；現有媒體設定主要面向 Windows 與 AMD/ROCm，實際相容性取決於顯示卡、驅動程式及推論環境。
 
 ![小說建檔、導演分鏡與媒體製作流程](docs/assets/workflow.svg)
 
+## 演示素材
+
+以下預留文生圖、圖生影片、配音/剪輯，以及端到端流程影片的位置。**目前沒有放入模擬成果**；等目標環境實際執行並錄製後，再替換這些空位。
+
+![真實圖片、影片、配音及完整流程示範預留位置](docs/assets/demo-slots.svg)
+
+發布示範時建議附上提示詞、模型/提供者、解析度、GPU 與耗時。若素材包含小說摘錄或線上 TTS，請先確認作品權利與服務資料傳輸範圍。
+
 > **在本機協調執行不等於全流程離線。** MiniMax 與 edge-tts 都需要網路連線，模型首次下載也需要網路。離線文字建檔前，請在 `config/settings.json` 設定 `ollama.enabled=false`。離線迴歸測試使用模擬提供者，不執行真實模型推論。
 
-[安裝與疑難排解（簡體中文）](使用手册.md) · [測試指南（簡體中文）](tests/README.md) · [貢獻指南（簡體中文）](CONTRIBUTING.md) · [社群討論](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/discussions) · [重構路線圖](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/discussions/8)
+完整安裝與測試步驟目前提供簡體中文版本，請參閱連結文件。
 
 ## 功能
 

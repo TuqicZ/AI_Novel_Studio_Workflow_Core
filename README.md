@@ -1,8 +1,12 @@
-# AI Novel Studio · Workflow Core
+<h1 align="center"><img src="docs/assets/brand-lockup.svg" alt="AI Novel Studio Workflow Core" width="620"></h1>
 
-[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md)
+<p align="center"><strong>把小说变成可检查、可继续制作的视听故事。</strong><br>TXT → Story Bible → 分镜 → 图像 / 视频 → 配音 → 成片</p>
 
-[![Offline regression tests](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml/badge.svg?branch=ft_20260221_devlop_branch)](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml)
+<p align="center"><a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-TW.md">繁體中文</a></p>
+
+<p align="center"><a href="https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/stargazers"><img src="https://img.shields.io/github/stars/TuqicZ/AI_Novel_Studio_Workflow_Core?style=social" alt="GitHub stars"></a> <a href="https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml"><img src="https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/actions/workflows/offline-tests.yml/badge.svg?branch=main" alt="Offline regression tests"></a></p>
+
+<p align="center"><a href="#快速开始">快速开始</a> · <a href="#演示素材">演示素材</a> · <a href="使用手册.md">安装手册</a> · <a href="tests/README.md">测试指南</a> · <a href="CONTRIBUTING.md">参与贡献</a></p>
 
 一套在本机编排的「小说 → 分镜剧本 → 配音 → 视频」工作流。文本建档不要求 GPU；现有媒体生产配置主要面向 **Windows + Python + AMD GPU（ROCm）**，实际支持取决于驱动和模型环境。
 
@@ -10,9 +14,17 @@
 
 ![文本建档、导演分镜与媒体生产流程](docs/assets/workflow.svg)
 
+## 演示素材
+
+下面预留了文生图、图生视频、配音/剪辑及端到端视频的位置。**目前没有放入模拟成果**；待项目在目标硬件上实际运行后，再替换为真实截图、短片与录制的视频。
+
+![真实运行素材预留位：文生图、图生视频、配音剪辑和完整流程视频](docs/assets/demo-slots.svg)
+
+建议录制时同时保留提示词、模型/提供者、分辨率、GPU 与耗时；发布含小说正文或在线 TTS 的素材前，确认文本授权及服务数据传输范围。
+
 > **本地编排不等于全流程离线。** MiniMax 和 edge-tts 都需要联网；模型首次下载也需要网络。要离线建档，请先在 `config/settings.json` 中设置 `ollama.enabled=false`。离线回归测试使用假生成器，不会验证真实模型质量。
 
-[安装与排错](使用手册.md) · [测试指南](tests/README.md) · [贡献指南](CONTRIBUTING.md) · [社区讨论](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/discussions) · [重构路线图](https://github.com/TuqicZ/AI_Novel_Studio_Workflow_Core/discussions/8)
+项目定位、环境边界和快速启动见下文；详细安装、配置、排错与贡献说明见对应指南。
 
 ## 功能特性
 

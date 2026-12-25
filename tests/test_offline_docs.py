@@ -17,19 +17,39 @@ DOCUMENTS = (*READMES, 'CONTRIBUTING.md', '使用手册.md', 'tests/README.md', 
 
 
 class DocumentationTests(unittest.TestCase):
-    def test_each_readme_links_all_languages_and_shared_workflow_image(self):
+    def test_each_readme_has_shared_brand_and_demo_placeholders(self):
         for filename in READMES:
             with self.subTest(document=filename):
                 content = (ROOT / filename).read_text(encoding='utf-8')
-                self.assertTrue(content.startswith('# AI Novel Studio'))
-                for target in (*READMES, 'docs/assets/workflow.svg', 'CONTRIBUTING.md', 'docs/tasks.md'):
-                    self.assertIn(f']({target})', content)
+                self.assertIn('src="docs/assets/brand-lockup.svg"', content)
+                self.assertTrue(
+                    'src="docs/assets/demo-slots.svg"' in content
+                    or '](docs/assets/demo-slots.svg)' in content,
+                    f'{filename} must link the shared demo placeholders',
+                )
+                self.assertTrue(
+                    'src="docs/assets/workflow.svg"' in content
+                    or '](docs/assets/workflow.svg)' in content,
+                    f'{filename} must link the shared workflow diagram',
+                )
+                self.assertIn('stargazers', content)
+                for target in READMES:
+                    self.assertIn(f'href="{target}"', content)
+
+    def test_demo_panels_are_explicit_placeholders_not_claimed_results(self):
+        content = (ROOT / 'docs/assets/demo-slots.svg').read_text(encoding='utf-8')
+        for label in ('REAL CAPTURE SLOT', 'REAL CLIP SLOT', 'REAL RESULT SLOT',
+                      'END-TO-END WORKFLOW VIDEO SLOT', 'Replace this panel with a real'):
+            with self.subTest(label=label):
+                self.assertIn(label, content)
 
     def test_local_inline_links_resolve_inside_repository(self):
         for filename in DOCUMENTS:
             document = ROOT / filename
             content = document.read_text(encoding='utf-8')
-            for link in re.findall(r'\]\(([^\s)]+)\)', content):
+            markdown_links = re.findall(r'\]\(([^\s)]+)\)', content)
+            html_links = re.findall(r'(?:href|src)="([^"]+)"', content)
+            for link in (*markdown_links, *html_links):
                 parsed = urlsplit(link)
                 if parsed.scheme or parsed.netloc or not parsed.path:
                     continue
